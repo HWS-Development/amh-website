@@ -165,6 +165,8 @@ export async function prepareCatalogPhotos(source, { outputDir, scope = 'all', c
       return path;
     } catch (error) {
       if (error.code && ['ENOSPC', 'EACCES', 'EROFS'].includes(error.code)) throw error;
+      const source = new URL(url);
+      console.error('Décodage photo impossible :', JSON.stringify({ url: source.origin + source.pathname, error: String(error.message).slice(0, 500) }));
       failures.set(url, 'decode');
       return null;
     }

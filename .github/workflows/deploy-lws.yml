@@ -31,7 +31,8 @@ jobs:
         run: npm ci
 
       - name: Restore prepared catalogue photographs
-        uses: actions/cache@v4
+        id: catalogue-cache
+        uses: actions/cache/restore@v4
         with:
           path: dist-ssr/catalog-photos
           key: ${{ runner.os }}-amh-catalog-photos-v1-${{ github.run_id }}
@@ -40,6 +41,24 @@ jobs:
 
       - name: Build production site
         run: npm run build
+
+      - name: Preserve successfully prepared photographs
+        if: ${{ always() && steps.catalogue-cache.outcome == 'success' && hashFiles('dist-ssr/catalog-photos/sources/*.json') != '' }}
+        uses: actions/cache/save@v4
+        with:
+          path: dist-ssr/catalog-photos
+          key: ${{ runner.os }}-amh-catalog-photos-v1-${{ github.run_id }}
+
+      - name: Save build diagnostics on failure
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-media-diagnostics
+          path: |
+            dist-ssr/catalog-photos/report-all.json
+            dist-ssr/media-audit.json
+          if-no-files-found: ignore
+          retention-days: 3
 
       - name: Deploy static files to LWS
         uses: SamKirkland/FTP-Deploy-Action@v4.3.6
