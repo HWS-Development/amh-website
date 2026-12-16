@@ -1,15 +1,10 @@
-import { useMemo, useRef, useEffect } from "react";
+import { useMemo } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { useNavigate } from "react-router-dom";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-gsap.registerPlugin(ScrollTrigger);
+import { useSiteNavigate } from "@/contexts/LanguageContext";
 
 const DestinationNav = ({ destination, stickyNavRef, scrollToSection }) => {
   const { t } = useLanguage();
-  const navigate = useNavigate();
-  const navRef = useRef(null);
+  const navigate = useSiteNavigate();
 
   const hasData = (field) => {
     const val = destination[field];
@@ -50,30 +45,15 @@ const DestinationNav = ({ destination, stickyNavRef, scrollToSection }) => {
     [destination, t]
   );
 
-  useEffect(() => {
-    if (!navRef.current) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        navRef.current,
-        { y: -20, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.6, ease: "power3.out", scrollTrigger: { trigger: navRef.current, start: "top 90%", once: true } }
-      );
-    }, navRef);
-    return () => ctx.revert();
-  }, []);
-
   if (anchorLinks.length === 0) return null;
 
   return (
     <nav
-      ref={(el) => {
-        navRef.current = el;
-        if (stickyNavRef) stickyNavRef.current = el;
-      }}
+      ref={stickyNavRef}
       className="sticky top-[79px] bg-white/95 backdrop-blur-md z-30 border-b border-brand-ink/5"
     >
       <div className="content-wrapper">
-        <div className="flex justify-center items-center overflow-x-auto no-scrollbar -mx-4" ref={navRef}>
+        <div className="flex items-center justify-start md:justify-center overflow-x-auto no-scrollbar -mx-4">
           {anchorLinks.map((link) => (
             <button
               key={link.id}

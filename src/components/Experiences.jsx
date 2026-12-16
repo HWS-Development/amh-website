@@ -1,10 +1,11 @@
-import React, { useEffect, useState, useMemo } from "react";
-import { Link } from "react-router-dom";
-import { motion, useReducedMotion } from "framer-motion";
+import React, { useState, useMemo } from "react";
+import { Link } from "@/contexts/LanguageContext";
+import { motion } from "framer-motion";
+import { useSiteReducedMotion as useReducedMotion } from '@/lib/useSiteReducedMotion';
 import { ArrowUpRight, Sparkles, Clock, MapPin } from "lucide-react";
-import { listExperiences } from "@/lib/mghApi";
+import { experienceCards } from "@/lib/mghApi";
+import { experienceCatalogueHref } from '@/lib/experienceCatalogue';
 import { useLanguage } from "@/contexts/LanguageContext";
-import { getTranslated } from "@/lib/utils";
 import OptimizedImage from "@/components/ui/OptimizedImage";
 import SectionHeader from "@/components/ui/SectionHeader";
 import {
@@ -15,44 +16,11 @@ import {
 } from "@/components/motion/primitives";
 
 export default function Experiences() {
-  const { t, currentLanguage } = useLanguage();
-  const [items, setItems] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const { t, currentLanguage, site } = useLanguage();
+  const items = useMemo(() => experienceCards(currentLanguage), [currentLanguage]);
+  const loading = false;
   const [showAll, setShowAll] = useState(false);
   const reduce = useReducedMotion();
-
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      setLoading(true);
-      let raw = [];
-      try {
-        raw = await listExperiences();
-      } catch (error) {
-        console.error("mgh_experiences fetch error:", error);
-      }
-      if (cancelled) return;
-
-      const mapped = (raw || [])
-        .map((x) => ({
-          slug: x.slug,
-          title: getTranslated(x.title_tr, currentLanguage),
-          desc: getTranslated(x.short_intro_tr, currentLanguage),
-          img: x.hero_image_url,
-          href: `/experiences/${x.slug}`,
-          destination: x.destination || getTranslated(x.destination_tr, currentLanguage),
-          duration: x.duration_label || getTranslated(x.duration_tr, currentLanguage),
-          sort: x.sort_order ?? 9999,
-        }))
-        .sort((a, b) => a.sort - b.sort);
-
-      setItems(mapped);
-      setLoading(false);
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [currentLanguage]);
 
   const visible = useMemo(
     () => (showAll ? items : items.slice(0, 3)),
@@ -70,7 +38,7 @@ export default function Experiences() {
         transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
         className="pointer-events-none absolute -top-10 -right-10 select-none font-display text-[clamp(12rem,28vw,24rem)] leading-none text-brand-action/[0.04] tracking-tight"
       >
-        02
+        2
       </motion.div>
 
       <div className="section-divider" aria-hidden />
@@ -86,6 +54,7 @@ export default function Experiences() {
         <div className="exp-list space-y-20 md:space-y-28 mt-6">
           {(loading ? Array.from({ length: 3 }) : visible).map((it, i) => {
             const reversed = i % 2 === 1;
+            const catalogue = it && experienceCatalogueHref(site, currentLanguage, it.slug);
             return (
               <motion.article
                 key={it?.href || i}
@@ -145,7 +114,7 @@ export default function Experiences() {
                         reversed ? "-right-2 md:-right-8" : "-left-2 md:-left-8"
                       } font-display text-[clamp(3.5rem,7.5vw,6.5rem)] leading-none text-brand-action italic font-medium select-none drop-shadow-[0_2px_8px_rgba(0,0,0,0.1)]`}
                     >
-                      {String(i + 1).padStart(2, "0")}
+                      {i + 1}
                     </motion.span>
                   )}
                 </div>
@@ -155,7 +124,7 @@ export default function Experiences() {
                   <div className="max-w-[44ch]">
                     <span className="eyebrow-ink mb-4 inline-flex items-center gap-2">
                       <Sparkles className="w-3 h-3 text-brand-action" />
-                      {loading ? "—" : t("experienceLabel") || `Experience ${String(i + 1).padStart(2, "0")}`}
+                      {loading ? "—" : t("experienceLabel") || `Experience ${i + 1}`}
                     </span>
                     <h3 className="h3-style text-brand-ink mt-2 mb-4">
                       {loading ? (
@@ -175,10 +144,11 @@ export default function Experiences() {
                     {!loading && (
                       <div className="mt-8 flex flex-wrap items-center gap-5">
                         <Link
-                          to="/all-riads"
+                          to={catalogue.href}
+                          data-experience-catalogue={it.slug}
                           className="group/btn inline-flex items-center gap-3 bg-brand-ink text-white px-7 py-3.5 rounded-full font-montserrat text-[0.65rem] font-semibold uppercase tracking-[0.28em] hover:bg-brand-action transition-all duration-500 shadow-md hover:shadow-xl"
                         >
-                          {t("bookARiadNearby") || "Book a riad nearby"}
+                          {t(catalogue.city ? 'bookNearby' : 'allProperties')}
                           <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-500 group-hover/btn:translate-x-1 group-hover/btn:-translate-y-1" />
                         </Link>
                       </div>

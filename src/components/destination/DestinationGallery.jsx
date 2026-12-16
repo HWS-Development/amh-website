@@ -1,38 +1,14 @@
-import { useRef, useEffect, useState } from "react";
+import { useState } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import OptimizedImage from "@/components/ui/OptimizedImage";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-gsap.registerPlugin(ScrollTrigger);
 
 const DestinationGallery = ({ gallery, destinationName, sectionRef }) => {
   const { t } = useLanguage();
-  const headerRef = useRef(null);
-  const gridRef = useRef(null);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
 
   const resolvedGallery = gallery || [];
-
-  useEffect(() => {
-    if (!resolvedGallery?.length || !gridRef.current) return;
-    const ctx = gsap.context(() => {
-      gsap.from(gridRef.current.children, {
-        y: 30,
-        duration: 0.7,
-        stagger: 0.06,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: gridRef.current,
-          start: "top 82%",
-          once: true,
-        },
-      });
-    }, gridRef);
-    return () => ctx.revert();
-  }, [resolvedGallery]);
 
   const openLightbox = (index) => {
     setLightboxIndex(index);
@@ -68,7 +44,7 @@ const DestinationGallery = ({ gallery, destinationName, sectionRef }) => {
   return (
     <section id="gallery" ref={sectionRef} className="py-20 md:py-32 bg-[#faf9f7] relative">
       <div className="content-wrapper">
-        <div ref={headerRef} className="text-center mb-14">
+        <div className="text-center mb-14">
           <span className="font-montserrat uppercase tracking-[0.35em] text-[0.6rem] text-brand-action font-semibold">
             {t("moments") || "Moments"}
           </span>
@@ -78,10 +54,9 @@ const DestinationGallery = ({ gallery, destinationName, sectionRef }) => {
         </div>
 
         <div
-          ref={gridRef}
           className={compactGallery
-            ? "grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4"
-            : "grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 auto-rows-[200px] md:auto-rows-[250px]"}
+            ? "amh-editorial-entry grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4"
+            : "amh-editorial-entry grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 auto-rows-[200px] md:auto-rows-[250px]"}
         >
           {resolvedGallery.slice(0, 6).map((url, index) => (
             <button

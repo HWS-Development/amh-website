@@ -1,12 +1,11 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { Link } from 'react-router-dom';
-import { Helmet } from 'react-helmet';
+import React, { useState, useMemo } from 'react';
+import { Link } from '@/contexts/LanguageContext';
 import {
   motion,
   useScroll,
   useTransform,
-  useReducedMotion,
 } from 'framer-motion';
+import { useSiteReducedMotion as useReducedMotion } from '@/lib/useSiteReducedMotion';
 import {
   ArrowUpRight,
   MapPin,
@@ -16,7 +15,7 @@ import {
   Filter,
   Loader2,
 } from 'lucide-react';
-import { listExperiences, useMghDestinations } from '@/lib/mghApi';
+import { experienceCards, useMghDestinations } from '@/lib/mghApi';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { getTranslated } from '@/lib/utils';
 import OptimizedImage from '@/components/ui/OptimizedImage';
@@ -32,45 +31,13 @@ import {
 
 const ExperiencesIndexPage = () => {
   const { t, currentLanguage } = useLanguage();
-  const [items, setItems] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const items = useMemo(() => experienceCards(currentLanguage), [currentLanguage]);
+  const loading = false;
   const [activeFilter, setActiveFilter] = useState('all');
   const { data: mghDestinations = [] } = useMghDestinations();
   const reduce = useReducedMotion();
   const { scrollY } = useScroll();
   const heroY = useTransform(scrollY, [0, 500], [0, -60]);
-
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      setLoading(true);
-      let raw = [];
-      try {
-        raw = await listExperiences();
-      } catch (error) {
-        console.error('listExperiences error:', error);
-      }
-      if (cancelled) return;
-
-      const mapped = (raw || [])
-        .map((x) => ({
-          slug: x.slug,
-          title: getTranslated(x.title_tr, currentLanguage),
-          desc: getTranslated(x.short_intro_tr, currentLanguage),
-          img: x.hero_image_url,
-          href: `/experiences/${x.slug}`,
-          destination: x.destination || getTranslated(x.destination_tr, currentLanguage),
-          duration: x.duration_label || getTranslated(x.duration_tr, currentLanguage),
-          sort: x.sort_order ?? 9999,
-        }))
-        .sort((a, b) => a.sort - b.sort);
-      setItems(mapped);
-      setLoading(false);
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [currentLanguage]);
 
   const destinations = useMemo(() => {
     const set = new Set();
@@ -93,17 +60,6 @@ const ExperiencesIndexPage = () => {
 
   return (
     <>
-      <Helmet>
-        <title>{`${pageTitle} · MGH`}</title>
-        <meta name="description" content={pageDescription} />
-        <link
-          rel="canonical"
-          href={`${import.meta.env.VITE_APP_BASE_URL || 'https://amh.ma'}/experiences`}
-        />
-        <meta property="og:title" content={`${pageTitle} · MGH`} />
-        <meta property="og:description" content={pageDescription} />
-      </Helmet>
-
       <div className="bg-white">
         {/* ─── HERO ─── */}
         <section className="relative pt-32 md:pt-40 pb-20 md:pb-28 bg-gradient-to-br from-brand-beige/70 via-brand-beige/40 to-white overflow-hidden">
@@ -250,7 +206,7 @@ const ExperiencesIndexPage = () => {
                         {/* Top meta */}
                         <div className="absolute top-5 left-5 right-5 flex items-start justify-between">
                           <span className="font-display italic text-white/95 text-2xl tracking-tight drop-shadow-[0_2px_8px_rgba(0,0,0,0.4)]">
-                            {String(i + 1).padStart(2, '0')}
+                            {i + 1}
                           </span>
                           <div className="flex flex-col gap-1.5 items-end">
                             {exp.destination && (

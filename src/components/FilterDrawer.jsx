@@ -12,6 +12,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { X, RotateCcw, Building2, MapPin, Wifi, Star, Sparkles } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { emptyCatalogueFilters } from '@/lib/catalogueFilters';
 
 const RATING_THRESHOLDS = [
   { value: 4.9, label: "4.9+" },
@@ -23,8 +24,6 @@ const normalizeFilters = (filters = {}) => ({
   city_id: null,
   neighborhood_id: null,
   property_type_id: null,
-  amenity_ids: [],
-  service_ids: [],
   rating: null,
   ...filters,
   amenity_ids: filters.amenity_ids || [],
@@ -55,6 +54,7 @@ const FilterDrawer = ({
   amenities = [],
   services = [],
   onFiltersChange,
+  onReset,
   resultCount,
   riadsMap = [],
 }) => {
@@ -68,11 +68,9 @@ const FilterDrawer = ({
 
   // LIVE: push every change up so chips + count + list update continuously
   const updateLocal = (patch) => {
-    setLocal((prev) => {
-      const next = typeof patch === "function" ? patch(prev) : { ...prev, ...patch };
-      onFiltersChange?.(next);
-      return next;
-    });
+    const next = typeof patch === 'function' ? patch(local) : { ...local, ...patch };
+    setLocal(next);
+    onFiltersChange?.(next);
   };
 
   const toggleAmenity = (id) => {
@@ -99,16 +97,10 @@ const FilterDrawer = ({
   };
 
   const reset = () => {
-    const r = {
-      city_id: null,
-      neighborhood_id: null,
-      property_type_id: null,
-      amenity_ids: [],
-      service_ids: [],
-      rating: null,
-    };
+    const r = emptyCatalogueFilters();
     setLocal(r);
-    onFiltersChange?.(r);
+    if (onReset) onReset();
+    else onFiltersChange?.(r);
   };
 
   const previewCount = useMemo(() => {
@@ -165,7 +157,7 @@ const FilterDrawer = ({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-full sm:max-w-md flex flex-col p-0">
+      <SheetContent side="right" data-badge-panel className="amh-filters-panel w-full sm:max-w-md flex flex-col p-0">
         <SheetHeader className="shrink-0 px-6 md:px-8 pt-6 md:pt-8 pb-5 border-b border-brand-ink/5">
           <div className="flex items-center justify-between">
             <div>
@@ -323,17 +315,17 @@ const FilterDrawer = ({
         <SheetFooter className="shrink-0 px-6 md:px-8 py-5 border-t border-brand-ink/5 bg-brand-beige/20 gap-3">
           <Button
             variant="outline"
-            className="flex-1 h-12 border-brand-ink/15 text-brand-ink/60 hover:bg-brand-ink/5 hover:text-brand-ink font-montserrat text-[0.65rem] font-semibold uppercase tracking-[0.15em]"
+            className="flex-1 min-h-12 h-auto px-3 py-2 text-center leading-snug border-brand-ink/15 text-brand-ink/70 hover:bg-brand-ink/5 hover:text-brand-ink font-montserrat text-[0.65rem] font-semibold uppercase tracking-[0.09em]"
             onClick={reset}
           >
-            <X className="w-3.5 h-3.5 mr-1.5" />
-            {t("resetFilters")}
+            <X aria-hidden="true" className="w-3.5 h-3.5 mr-1.5 shrink-0" />
+            <span className="text-balance">{t("resetFilters")}</span>
           </Button>
           <Button
-            className="flex-1 h-12 bg-brand-action hover:bg-brand-ink text-white font-montserrat text-[0.65rem] font-semibold uppercase tracking-[0.15em] transition-all duration-500"
+            className="flex-1 min-h-12 h-auto px-3 py-2 text-center leading-snug bg-brand-action text-[#12100e] hover:bg-brand-ink hover:text-white font-montserrat text-[0.65rem] font-semibold uppercase tracking-[0.09em] transition-colors"
             onClick={apply}
           >
-            {t("showResults")} ({previewCount})
+            <span className="text-balance">{t("showResults")} ({previewCount})</span>
           </Button>
         </SheetFooter>
       </SheetContent>

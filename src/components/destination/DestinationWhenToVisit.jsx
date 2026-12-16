@@ -1,33 +1,9 @@
-import { useRef, useEffect } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { Link as RouterLink } from "react-router-dom";
+import { Link as RouterLink } from "@/contexts/LanguageContext";
 import { ArrowRight } from "lucide-react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-gsap.registerPlugin(ScrollTrigger);
 
 const DestinationWhenToVisit = ({ whenToVisit, ctaLabel, ctaUrl, sectionRef }) => {
   const { t } = useLanguage();
-  const contentRef = useRef(null);
-
-  useEffect(() => {
-    if (!whenToVisit || !contentRef.current) return;
-    const ctx = gsap.context(() => {
-      gsap.from(contentRef.current.children, {
-        y: 30,
-        duration: 0.8,
-        stagger: 0.12,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: contentRef.current,
-          start: "top 80%",
-          once: true,
-        },
-      });
-    }, contentRef);
-    return () => ctx.revert();
-  }, [whenToVisit]);
 
   if (!whenToVisit) return null;
 
@@ -39,8 +15,7 @@ const DestinationWhenToVisit = ({ whenToVisit, ctaLabel, ctaUrl, sectionRef }) =
     >
       <div className="content-wrapper">
         <div
-          ref={contentRef}
-          className="max-w-3xl mx-auto text-center"
+          className="amh-editorial-entry max-w-3xl mx-auto text-center"
         >
           <span className="block font-montserrat uppercase tracking-[0.35em] text-[0.6rem] text-brand-action font-semibold">
             {t("bestTime") || "Best time"}

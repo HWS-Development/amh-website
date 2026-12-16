@@ -1,11 +1,8 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
-import { Helmet } from 'react-helmet';
-import { getExperienceBySlug } from '@/lib/mghApi';
+import React, { useEffect, useMemo, useRef } from 'react';
+import { Link } from '@/contexts/LanguageContext';
 import { usePartnerHotels } from '@/lib/partnerHotelsApi';
 import { usePartnerCatalogs } from '@/lib/partnerCatalogsApi';
 import { mapPartnerHotelToRiad } from '@/lib/partnerHotelTransform';
-import { useToast } from '@/components/ui/use-toast';
 import {
   ArrowLeft, ArrowUpRight, CheckCircle, Info, MapPin, Sun, Users, DollarSign,
   Camera, ShieldCheck, Box, Utensils, Coffee, Moon, Mountain, Droplets, Bath,
@@ -15,6 +12,8 @@ import RiadCard from '@/components/RiadCard';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { getTranslated, getTranslatedArray } from '@/lib/utils';
 import OptimizedImage from '@/components/ui/OptimizedImage';
+import { useSiteReducedMotion } from '@/lib/useSiteReducedMotion';
+import { experienceCatalogueHref } from '@/lib/experienceCatalogue';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { gsapEase, duration as motionDur, stagger } from '@/lib/motion';
@@ -36,20 +35,16 @@ const renderIcon = (title) => {
 };
 
 const ExperiencePage = () => {
-  const { slug } = useParams();
-  const navigate = useNavigate();
-  const { toast } = useToast();
-  const { t, currentLanguage } = useLanguage();
+  const { t, currentLanguage, page, site } = useLanguage();
+  const reduce = useSiteReducedMotion();
 
   const pageRef = useRef(null);
   const heroRef = useRef(null);
   const heroImgRef = useRef(null);
-  const heroContentRef = useRef(null);
   const introRef = useRef(null);
   const factsRef = useRef(null);
 
-  const [experience, setExperience] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const experience = page?.group.data;
   const { data: partnerHotels = [] } = usePartnerHotels();
   const { data: partnerCatalogs } = usePartnerCatalogs();
   const recommendedRiads = useMemo(() => {
@@ -65,46 +60,12 @@ const ExperiencePage = () => {
   }, [experience, partnerHotels, currentLanguage, partnerCatalogs]);
 
   useEffect(() => {
-    const abortController = new AbortController();
-    const fetchExperience = async () => {
-      setLoading(true);
-      try {
-        const data = await getExperienceBySlug(slug, { signal: abortController.signal });
-        if (abortController.signal.aborted) return;
-        if (!data) {
-          toast({ variant: 'destructive', title: 'Error', description: 'Could not find the requested experience.' });
-          navigate('/404', { replace: true });
-          return;
-        }
-        setExperience(data);
-      } catch (error) {
-        if (abortController.signal.aborted || error?.name === 'AbortError') return;
-        console.error('Error fetching experience:', error);
-        toast({ variant: 'destructive', title: 'Error', description: 'Could not find the requested experience.' });
-        navigate('/404', { replace: true });
-      } finally {
-        if (!abortController.signal.aborted) setLoading(false);
-      }
-    };
-
-    if (currentLanguage) fetchExperience();
-    return () => abortController.abort();
-  }, [slug, navigate, toast, currentLanguage]);
-
-  useEffect(() => {
-    if (loading || !experience) return;
+    if (!experience || reduce) return;
     const ctx = gsap.context(() => {
-      gsap.from(pageRef.current, { opacity: 0, duration: motionDur.slow });
       if (heroImgRef.current && heroRef.current) {
         gsap.to(heroImgRef.current, {
           yPercent: 25, ease: 'none',
           scrollTrigger: { trigger: heroRef.current, start: 'top top', end: 'bottom top', scrub: true },
-        });
-      }
-      if (heroContentRef.current) {
-        gsap.from(heroContentRef.current.children, {
-          y: 32, opacity: 0, duration: motionDur.slow, stagger: stagger.tight,
-          ease: gsapEase.editorial, delay: 0.15,
         });
       }
       if (introRef.current) {
@@ -123,21 +84,10 @@ const ExperiencePage = () => {
       }
     }, pageRef);
     return () => ctx.revert();
-  }, [loading, experience]);
+  }, [experience, reduce]);
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-brand-beige/40 flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4">
-          <div className="w-8 h-8 border-2 border-brand-beige border-t-brand-action animate-spin" />
-          <span className="font-montserrat text-xs text-brand-ink/40 uppercase tracking-[0.3em]">
-            {t('loading')}
-          </span>
-        </div>
-      </div>
-    );
-  }
   if (!experience) return null;
+  const catalogue = experienceCatalogueHref(site, currentLanguage, experience.slug);
 
   const title = getTranslated(experience.title_tr, currentLanguage);
   const subtitle = getTranslated(experience.subtitle_tr, currentLanguage);
@@ -148,8 +98,6 @@ const ExperiencePage = () => {
   const good_to_know = getTranslatedArray(experience.good_to_know_tr, currentLanguage);
   const bookingCtaLabel = getTranslated(experience.booking_cta_label_tr, currentLanguage);
   const accessibilityNotes = experience.accessibility_notes;
-  const seo_title = getTranslated(experience.seo_title_tr, currentLanguage);
-  const seo_description = getTranslated(experience.seo_description_tr, currentLanguage);
 
   const {
     hero_image_url, gallery_urls, map_embed_url,
@@ -165,14 +113,6 @@ const ExperiencePage = () => {
 
   return (
     <>
-      <Helmet>
-        <title>{seo_title || `${title} · MGH`}</title>
-        <meta name="description" content={seo_description || subtitle} />
-        <meta property="og:title" content={seo_title || `${title} · MGH`} />
-        <meta property="og:description" content={seo_description || subtitle} />
-        {hero_image_url && <meta property="og:image" content={hero_image_url} />}
-      </Helmet>
-
       <div ref={pageRef} className="bg-white">
         {/* ─── HERO ─── */}
         <section
@@ -181,11 +121,11 @@ const ExperiencePage = () => {
         >
           <div ref={heroImgRef} className="absolute inset-0 z-0 scale-105">
             {hero_image_url && (
-              <OptimizedImage src={hero_image_url} alt={title} className="w-full h-full object-cover" />
+              <OptimizedImage src={hero_image_url} alt={title} className="w-full h-full object-cover" loading="eager" fetchPriority="high" fade={false} sizes="100vw" />
             )}
           </div>
           <div className="absolute inset-0 bg-gradient-to-t from-brand-ink/80 via-brand-ink/30 to-brand-ink/10 z-10" />
-          <div ref={heroContentRef} className="relative z-20 content-wrapper pb-20 md:pb-28 text-white">
+          <div className="relative z-20 content-wrapper pb-20 md:pb-28 text-white">
             {destinationName && (
               <p className="font-montserrat text-[0.65rem] font-semibold uppercase tracking-[0.42em] text-white/70 mb-5">
                 {destinationName}
@@ -218,7 +158,7 @@ const ExperiencePage = () => {
               {t('backToExperiences')}
             </Link>
             <Link
-              to="/all-riads"
+              to={catalogue.href}
               className="hidden md:inline-flex items-center gap-2 font-montserrat text-[0.65rem] font-semibold uppercase tracking-[0.3em] text-brand-ink hover:text-brand-action transition-colors"
             >
               {t('seeMemberRiads')}
@@ -310,7 +250,7 @@ const ExperiencePage = () => {
                   {what_to_do.map((item, index) => (
                     <li key={index} className="grid grid-cols-[auto_1fr] gap-5 pb-8 border-b border-brand-ink/10 last:border-0 last:pb-0">
                       <span className="font-display italic text-brand-action/60 text-2xl leading-none pt-1">
-                        {String(index + 1).padStart(2, '0')}
+                        {index + 1}
                       </span>
                       <div>
                         <h3 className="font-display text-brand-ink text-xl md:text-2xl leading-tight tracking-tight mb-2">
@@ -464,7 +404,7 @@ const ExperiencePage = () => {
               {title}
             </h2>
             <Link
-              to="/all-riads"
+              to={catalogue.href}
               className="mt-10 inline-flex items-center gap-3 bg-white text-brand-ink px-10 py-4 font-montserrat text-[0.7rem] font-semibold uppercase tracking-[0.32em] hover:bg-brand-action hover:text-white transition-colors duration-500 ease-editorial"
             >
               {bookingCtaLabel || t('seeMemberRiads')}

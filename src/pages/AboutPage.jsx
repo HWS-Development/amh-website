@@ -1,5 +1,4 @@
 import React, { useRef, useLayoutEffect } from 'react';
-import { Helmet } from 'react-helmet';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -65,10 +64,6 @@ const AboutPage = () => {
 
   return (
     <div ref={pageRef}>
-      <Helmet>
-        <title>{t('aboutPageTitle')} | LA CENTRALE DES RIADS</title>
-        <meta name="description" content={t('aboutMetaDesc')} />
-      </Helmet>
 
       {/* Hero */}
       <section className="relative bg-brand-action overflow-hidden min-h-[45vh] flex items-center justify-center">

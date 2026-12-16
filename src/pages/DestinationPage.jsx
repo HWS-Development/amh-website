@@ -1,8 +1,5 @@
-import React, { useState, useEffect, useRef } from "react";
-import { useParams, useLocation } from "react-router-dom";
-import { Helmet } from "react-helmet";
-import { getDestinationBySlug } from "@/lib/mghApi";
-import { Loader2 } from "lucide-react";
+import React, { useEffect, useRef } from "react";
+import { useLocation } from "react-router-dom";
 import Breadcrumb from "@/components/Breadcrumb";
 import NotFoundPage from "@/pages/NotFoundPage";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -17,83 +14,15 @@ import DestinationFAQ from "@/components/destination/DestinationFAQ";
 import DestinationGallery from "@/components/destination/DestinationGallery";
 import DestinationMap from "@/components/destination/DestinationMap";
 import RelatedExperiencesSlider from "@/components/destination/RelatedExperiencesSlider";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-gsap.registerPlugin(ScrollTrigger);
+import { useSiteReducedMotion } from '@/lib/useSiteReducedMotion';
 
 const DestinationPage = () => {
-  const { slug } = useParams();
   const location = useLocation();
-  const { t, currentLanguage } = useLanguage();
-  const [destination, setDestination] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
-  const pageRef = useRef(null);
-  const introRef = useRef(null);
+  const { t, currentLanguage, page } = useLanguage();
+  const destination = page?.group.data;
+  const reduce = useSiteReducedMotion();
   const sectionsRef = useRef({});
   const stickyNavRef = useRef(null);
-
-  useEffect(() => {
-    const abortController = new AbortController();
-    const fetchDestination = async () => {
-      setLoading(true);
-      setError(false);
-      try {
-        const data = await getDestinationBySlug(slug, { signal: abortController.signal });
-        if (abortController.signal.aborted) return;
-        if (!data) {
-          setError(true);
-        } else {
-          setDestination(data);
-        }
-      } catch (err) {
-        if (abortController.signal.aborted || err?.name === 'AbortError') return;
-        console.error("Error fetching destination:", err);
-        setError(true);
-      } finally {
-        if (!abortController.signal.aborted) {
-          setLoading(false);
-        }
-      }
-    };
-    if (currentLanguage) {
-      fetchDestination();
-    }
-    return () => abortController.abort();
-  }, [slug, currentLanguage]);
-
-  useEffect(() => {
-    if (loading || !destination || !pageRef.current) return;
-    gsap.from(pageRef.current, { opacity: 0, duration: 0.8 });
-    // Force ScrollTrigger to recalculate after async content (all sections) is rendered.
-    // Without this, sections rendered after initial mount can stay invisible
-    // because ScrollTrigger's positions were computed before layout shifted.
-    const refreshTimers = [
-      setTimeout(() => ScrollTrigger.refresh(), 100),
-      setTimeout(() => ScrollTrigger.refresh(), 500),
-      setTimeout(() => ScrollTrigger.refresh(), 1500),
-    ];
-    return () => refreshTimers.forEach(clearTimeout);
-  }, [loading, destination]);
-
-  useEffect(() => {
-    if (loading || !destination || !introRef.current) return;
-    const ctx = gsap.context(() => {
-      gsap.from(introRef.current, {
-        y: 40,
-        opacity: 0,
-        duration: 0.9,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: introRef.current,
-          start: "top 80%",
-          once: true,
-        },
-      });
-    }, introRef);
-    return () => ctx.revert();
-  }, [loading, destination]);
 
   const scrollToSection = (id) => {
     const element = sectionsRef.current[id];
@@ -103,31 +32,19 @@ const DestinationPage = () => {
       const elementPosition = element.getBoundingClientRect().top;
       const offsetPosition =
         elementPosition + window.pageYOffset - headerHeight - stickyNavHeight;
-      window.scrollTo({ top: offsetPosition, behavior: "smooth" });
+      window.scrollTo({ top: offsetPosition, behavior: reduce ? "instant" : "smooth" });
     }
   };
 
   useEffect(() => {
     if (location.hash && destination) {
       const id = location.hash.substring(1);
-      setTimeout(() => scrollToSection(id), 300);
+      const timer = setTimeout(() => scrollToSection(id), 300);
+      return () => clearTimeout(timer);
     }
   }, [location.hash, destination]);
 
-  if (loading) {
-    return (
-      <div className="w-full h-screen flex items-center justify-center bg-white">
-        <div className="flex flex-col items-center gap-4">
-          <div className="w-8 h-8 border-2 border-brand-beige border-t-brand-action animate-spin" />
-          <span className="font-montserrat text-xs text-brand-ink/40 uppercase tracking-[0.3em]">
-            {t("loading")}
-          </span>
-        </div>
-      </div>
-    );
-  }
-
-  if (error || !destination) {
+  if (!destination) {
     return <NotFoundPage />;
   }
 
@@ -154,16 +71,6 @@ const DestinationPage = () => {
   const faq = getTranslatedArray(destination.faq, currentLanguage);
 
   const cta_label = getTranslated(destination.cta_label, currentLanguage);
-  const seo_title = getTranslated(destination.seo_title, currentLanguage);
-  const seo_description = getTranslated(
-    destination.seo_description,
-    currentLanguage
-  );
-  const seoKeywordsValue = destination.seo_keywords?.[currentLanguage];
-  const seo_keywords = Array.isArray(seoKeywordsValue)
-    ? seoKeywordsValue.join(', ')
-    : (typeof seoKeywordsValue === 'string' ? seoKeywordsValue : '');
-
   const {
     hero_image_urls,
     gallery_urls,
@@ -188,43 +95,12 @@ const DestinationPage = () => {
 
   return (
     <>
-      <Helmet>
-        <title>{seo_title || `${name} · MGH`}</title>
-        <meta
-          name="description"
-          content={
-            seo_description ||
-            `Explore ${name}, one of Morocco's premier destinations.`
-          }
-        />
-        <link
-          rel="canonical"
-          href={`${
-            import.meta.env.VITE_APP_BASE_URL || "https://amh.ma"
-          }/destinations/${slug}`}
-        />
-        <meta
-          property="og:title"
-          content={seo_title || `${name} · MGH`}
-        />
-        <meta
-          property="og:description"
-          content={
-            seo_description ||
-            `Explore ${name}, one of Morocco's premier destinations.`
-          }
-        />
-        {hero_image_urls?.[0] && (
-          <meta property="og:image" content={hero_image_urls[0]} />
-        )}
-        {seo_keywords && <meta name="keywords" content={seo_keywords} />}
-      </Helmet>
-
-      <div ref={pageRef} className="bg-white">
+      <div className="bg-white">
         <DestinationHeader
           name={name}
           subtitle={subtitle}
           heroImage={hero_image_urls?.[0]}
+          slug={destination.slug}
         />
 
         <div className="py-6 px-[6%] md:px-[5%] max-w-[1280px] mx-auto">
@@ -239,8 +115,7 @@ const DestinationPage = () => {
 
         {intro_rich && (
           <section
-            className="relative py-24 md:py-32 bg-white overflow-hidden"
-            ref={introRef}
+            className="amh-editorial-entry relative py-24 md:py-32 bg-white overflow-hidden"
           >
             <div
               aria-hidden

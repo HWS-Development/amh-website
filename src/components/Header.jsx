@@ -1,23 +1,29 @@
-import React, { useState, useEffect, useRef } from "react";
-import { Link, NavLink as RouterNavLink, useLocation } from "react-router-dom";
+import React, { Suspense, lazy, useState, useEffect, useRef } from "react";
+import { useLocation } from "react-router-dom";
+import { Link, NavLink as RouterNavLink } from "@/contexts/LanguageContext";
 import { X, ChevronDown, Search } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
-import BookingStrip from "@/components/BookingStrip";
-import { listExperiences, listDestinations } from "@/lib/mghApi";
+import { editorialCatalog } from "@/lib/mghApi";
 import { getTranslated } from "@/lib/utils";
 import OptimizedImage from "@/components/ui/OptimizedImage";
-import gsap from "gsap";
+import './siteShell.css';
 
-const useScroll = () => {
-  const [scrollData, setScrollData] = useState({ y: 0, lastY: 0 });
+const BookingStrip = lazy(() => import('@/components/BookingStrip.jsx'));
+
+const useStickyHeader = (isHomePage, enabled) => {
+  const [shown, setShown] = useState(false);
   useEffect(() => {
-    const handleScroll = () => {
-      setScrollData(prev => ({ y: window.scrollY, lastY: prev.y }));
-    };
+    if (!enabled) return;
+    const handleScroll = () => setShown(window.scrollY > (isHomePage ? window.innerHeight * 0.6 : 100));
+    handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-  return scrollData;
+    window.addEventListener("resize", handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleScroll);
+    };
+  }, [isHomePage, enabled]);
+  return enabled && shown;
 };
 
 const languages = [
@@ -26,9 +32,10 @@ const languages = [
   { code: "es", name: "Español",  flag: "/images/flags/es.svg" },
 ];
 
-const LanguageSelector = ({ currentLanguage, changeLanguage }) => {
+const LanguageSelector = () => {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
+  const { currentLanguage, localeHref } = useLanguage();
   const current = languages.find((l) => l.code === currentLanguage) || languages[0];
 
   useEffect(() => {
@@ -52,6 +59,7 @@ const LanguageSelector = ({ currentLanguage, changeLanguage }) => {
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="listbox"
         aria-expanded={open}
+        data-site-locale={current.code}
         className="group flex items-center gap-2 px-3 py-2 border border-brand-ink/10 hover:border-brand-action transition-colors duration-300"
       >
         <span className="inline-flex w-5 h-[14px] overflow-hidden rounded-[2px] ring-1 ring-black/10 shadow-sm">
@@ -80,11 +88,15 @@ const LanguageSelector = ({ currentLanguage, changeLanguage }) => {
         {languages.map((lang) => {
           const active = lang.code === currentLanguage;
           return (
-            <button
+            <Link
               key={lang.code}
               role="option"
               aria-selected={active}
-              onClick={() => { changeLanguage(lang.code); setOpen(false); }}
+              to={localeHref(lang.code)}
+              hrefLang={lang.code}
+              lang={lang.code}
+              tabIndex={open ? 0 : -1}
+              onClick={() => setOpen(false)}
               className={`w-full flex items-center gap-3 px-4 py-3 text-left transition-colors duration-200 ${
                 active
                   ? "bg-brand-beige/60 text-brand-action"
@@ -100,7 +112,7 @@ const LanguageSelector = ({ currentLanguage, changeLanguage }) => {
               <span className={`font-montserrat text-[0.6rem] font-semibold uppercase tracking-[0.2em] ${active ? "text-brand-action" : "text-brand-ink/30"}`}>
                 {lang.code}
               </span>
-            </button>
+            </Link>
           );
         })}
       </div>
@@ -109,7 +121,6 @@ const LanguageSelector = ({ currentLanguage, changeLanguage }) => {
 };
 
 const Sidebar = ({ open, onClose, navLinks, t }) => {
-  const overlayRef = useRef(null);
   const panelRef = useRef(null);
   const [openDropdown, setOpenDropdown] = useState(null);
 
@@ -117,27 +128,11 @@ const Sidebar = ({ open, onClose, navLinks, t }) => {
     if (!open) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const tl = gsap.timeline();
-    if (overlayRef.current) {
-      tl.fromTo(overlayRef.current, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 0);
-    }
-    if (panelRef.current) {
-      tl.fromTo(
-        panelRef.current,
-        { x: "100%" },
-        { x: "0%", duration: 0.5, ease: "power3.out" },
-        0
-      );
-      tl.fromTo(
-        panelRef.current.querySelectorAll("[data-sidebar-item]"),
-        { opacity: 0, x: 20 },
-        { opacity: 1, x: 0, duration: 0.4, stagger: 0.04, ease: "power2.out" },
-        0.2
-      );
-    }
+    const trigger = document.activeElement;
+    panelRef.current?.querySelector('button')?.focus({ preventScroll: true });
     return () => {
       document.body.style.overflow = prev;
-      tl.kill();
+      if (trigger?.isConnected) trigger.focus({ preventScroll: true });
     };
   }, [open]);
 
@@ -155,10 +150,11 @@ const Sidebar = ({ open, onClose, navLinks, t }) => {
 
   return (
     <div className="fixed inset-0 z-[200]">
-      <div ref={overlayRef} onClick={onClose} className="absolute inset-0 bg-brand-ink/70 backdrop-blur-sm" aria-hidden />
+      <div onClick={onClose} className="amh-menu-scrim absolute inset-0 bg-brand-ink/70 backdrop-blur-sm" aria-hidden />
       <div
         ref={panelRef}
-        className="absolute right-0 top-0 h-full w-full max-w-md bg-white shadow-2xl flex flex-col"
+        data-badge-panel
+        className="amh-menu-panel absolute right-0 top-0 h-full w-full max-w-md bg-white shadow-2xl flex flex-col"
       >
         <div className="flex items-center justify-between px-6 md:px-8 py-5 border-b border-brand-ink/5">
           <Link to="/" onClick={onClose}>
@@ -229,99 +225,47 @@ const Sidebar = ({ open, onClose, navLinks, t }) => {
               </li>
             ))}
           </ul>
+          <div className="mt-5"><LanguageSelector /></div>
         </nav>
       </div>
     </div>
   );
 };
 
-const Header = ({ date, onDateChange }) => {
+const Header = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [isStickyMenuOpen, setIsStickyMenuOpen] = useState(false);
   const [isBookingWidgetOpen, setIsBookingWidgetOpen] = useState(false);
-  const [experiences, setExperiences] = useState([]);
-  const [destinations, setDestinations] = useState([]);
-
-  const { currentLanguage, changeLanguage, t } = useLanguage();
-  const scrollData = useScroll();
+  const [wide, setWide] = useState(false);
+  const [desktop, setDesktop] = useState(false);
+  const { currentLanguage, t, page } = useLanguage();
   const location = useLocation();
-
-  const fullHeaderRef = useRef(null);
-  const stickyHeaderRef = useRef(null);
-
-  const isHomePage = location.pathname === "/";
-  const showStickyHeader = isHomePage
-    ? scrollData.y > window.innerHeight * 0.6
-    : scrollData.y > 100;
-  const showFullHeader = !showStickyHeader;
+  const isHomePage = page?.group.type === 'home';
+  // On a phone or touch tablet the home form is part of the hero only. A
+  // short touch landscape can match the desktop width, so width isn't enough.
+  const allowStickyHeader = !isHomePage || desktop;
+  const showStickyHeader = useStickyHeader(isHomePage, allowStickyHeader);
+  const bookingLoading = <p className="p-3 text-white text-sm" role="status">{t('loading')}</p>;
 
   useEffect(() => {
-    if (fullHeaderRef.current) {
-      if (showFullHeader) {
-        fullHeaderRef.current.style.display = "block";
-        gsap.to(fullHeaderRef.current, { y: 0, duration: 0.25, ease: "power2.out" });
-      } else {
-        gsap.to(fullHeaderRef.current, {
-          y: "-100%",
-          duration: 0.25,
-          ease: "power2.in",
-          onComplete: () => {
-            if (fullHeaderRef.current) fullHeaderRef.current.style.display = "none";
-          },
-        });
-      }
-    }
-  }, [showFullHeader]);
-
-  useEffect(() => {
-    if (stickyHeaderRef.current) {
-      if (showStickyHeader) {
-        stickyHeaderRef.current.style.display = "block";
-        gsap.to(stickyHeaderRef.current, { y: 0, duration: 0.25, ease: "power2.out" });
-      } else {
-        gsap.to(stickyHeaderRef.current, {
-          y: "-100%",
-          duration: 0.25,
-          ease: "power2.in",
-          onComplete: () => {
-            if (stickyHeaderRef.current) stickyHeaderRef.current.style.display = "none";
-          },
-        });
-      }
-    }
-  }, [showStickyHeader]);
-
-  useEffect(() => {
-    const fetchNavData = async () => {
-      try {
-        const [exps, dests] = await Promise.all([
-          listExperiences(),
-          listDestinations(),
-        ]);
-        setExperiences(
-          (exps || []).map(exp => ({
-            label: getTranslated(exp.title_tr, currentLanguage),
-            href: `/experiences/${exp.slug}`,
-          }))
-        );
-        setDestinations(
-          (dests || []).map(d => ({
-            label: getTranslated(d.name_tr ?? d.name, currentLanguage),
-            href: `/destinations/${d.slug}`,
-          }))
-        );
-      } catch (error) {
-        console.error("Error fetching nav data:", error);
-      }
+    const media = matchMedia('(min-width: 768px)');
+    const desktopMedia = matchMedia('(min-width: 768px) and (hover: hover) and (pointer: fine)');
+    const update = () => { setWide(media.matches); setDesktop(desktopMedia.matches); };
+    update();
+    media.addEventListener('change', update);
+    desktopMedia.addEventListener('change', update);
+    return () => {
+      media.removeEventListener('change', update);
+      desktopMedia.removeEventListener('change', update);
     };
-    fetchNavData();
-  }, [currentLanguage]);
+  }, []);
+
+  const experiences = (editorialCatalog.experiences || []).map((entry) => ({ label: getTranslated(entry.title_tr, currentLanguage), href: `/experiences/${entry.slug}` }));
+  const destinations = (editorialCatalog.destinations || []).map((entry) => ({ label: getTranslated(entry.name_tr ?? entry.name, currentLanguage), href: `/destinations/${entry.slug}` }));
 
   useEffect(() => {
     const handleEsc = e => {
       if (e.key === "Escape") {
         setSidebarOpen(false);
-        setIsStickyMenuOpen(false);
         setIsBookingWidgetOpen(false);
       }
     };
@@ -331,7 +275,6 @@ const Header = ({ date, onDateChange }) => {
 
   useEffect(() => {
     setSidebarOpen(false);
-    setIsStickyMenuOpen(false);
     setIsBookingWidgetOpen(false);
   }, [location.pathname]);
 
@@ -348,25 +291,24 @@ const Header = ({ date, onDateChange }) => {
   return (
     <>
       <header
-        ref={fullHeaderRef}
-        className="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-b border-brand-ink/5"
-        style={{ transform: "translateY(0%)" }}
+        data-shown={!showStickyHeader}
+        aria-hidden={showStickyHeader || undefined}
+        className="amh-site-header fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-b border-brand-ink/5"
       >
         <div className="content-wrapper flex items-center justify-between py-1 md:py-1">
           <Link to="/" className="flex-shrink-0">
             <OptimizedImage
               src="/images/CR%20svg%20brown.svg"
               alt="Centrale des Riads"
+              loading="eager"
+              fade={false}
               className="h-[40px] md:h-[56px] lg:h-[72px] w-auto max-w-[62vw] md:max-w-none object-contain"
             />
           </Link>
 
           <div className="flex items-center gap-3 md:gap-5">
             <div className="hidden md:block">
-              <LanguageSelector
-                currentLanguage={currentLanguage}
-                changeLanguage={changeLanguage}
-              />
+              <LanguageSelector />
             </div>
 
             <Link
@@ -378,7 +320,7 @@ const Header = ({ date, onDateChange }) => {
 
             <button
               onClick={openSidebar}
-              className="relative w-10 h-10 flex items-center justify-center text-brand-ink hover:text-brand-action transition-all duration-200 group"
+              className="relative w-11 h-11 flex items-center justify-center text-brand-ink hover:text-brand-action transition-all duration-200 group"
               aria-label="Menu"
             >
               <div className="flex flex-col gap-[5px] items-center justify-center">
@@ -391,10 +333,11 @@ const Header = ({ date, onDateChange }) => {
         </div>
       </header>
 
-      <div
-        ref={stickyHeaderRef}
-        className="fixed top-0 left-0 right-0 z-50 bg-brand-action shadow-sm"
-        style={{ display: "none", transform: "translateY(-100%)" }}
+      {allowStickyHeader && <div
+        data-sticky-booking
+        data-shown={showStickyHeader}
+        aria-hidden={!showStickyHeader || undefined}
+        className="amh-site-header fixed top-0 left-0 right-0 z-50 bg-brand-action shadow-sm"
       >
         <div className="content-wrapper flex items-center justify-between py-2 gap-3">
           <button
@@ -409,11 +352,11 @@ const Header = ({ date, onDateChange }) => {
             <span className="uppercase text-xs font-semibold tracking-widest">{t("menu") || "Menu"}</span>
           </button>
 
-          <div className="flex-grow hidden md:block">
-            <BookingStrip date={date} onDateChange={onDateChange} isSticky />
+          <div className="flex-grow hidden md:block min-h-[56px]">
+            {showStickyHeader && wide && <Suspense fallback={bookingLoading}><BookingStrip isSticky /></Suspense>}
           </div>
 
-          <div className="flex-grow md:hidden">
+          {!isHomePage && <div className="flex-grow md:hidden">
             <button
               onClick={() => setIsBookingWidgetOpen(true)}
               className="w-full h-11 text-left px-4 border border-white/25 bg-transparent text-white flex items-center gap-2"
@@ -421,19 +364,19 @@ const Header = ({ date, onDateChange }) => {
               <Search className="w-4 h-4 text-white/70" />
               <span className="text-white/70 text-xs">{t("searchDates") || "Rechercher"}</span>
             </button>
-          </div>
+          </div>}
         </div>
 
-        <div
+        {!isHomePage && <div
           className={`md:hidden border-t border-white/15 overflow-hidden transition-all duration-250 ease-in-out ${
             isBookingWidgetOpen ? "max-h-[400px] opacity-100" : "max-h-0 opacity-0"
           }`}
         >
           <div className="p-4">
-            <BookingStrip date={date} onDateChange={onDateChange} isMobile onSearch={() => setIsBookingWidgetOpen(false)} />
+            {isBookingWidgetOpen && <Suspense fallback={bookingLoading}><BookingStrip isMobile onSearch={() => setIsBookingWidgetOpen(false)} /></Suspense>}
           </div>
-        </div>
-      </div>
+        </div>}
+      </div>}
 
       <Sidebar
         open={sidebarOpen}

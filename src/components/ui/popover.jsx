@@ -1,15 +1,24 @@
 import React from 'react';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
 import { cn } from '@/lib/utils';
+import { protectBookingBadgeSpace } from '@/lib/bookingBadge';
 
 const Popover = PopoverPrimitive.Root;
 
 const PopoverTrigger = PopoverPrimitive.Trigger;
 
-const PopoverContent = React.forwardRef(({ className, align = 'center', sideOffset = 4, ...props }, ref) => (
+const PopoverContent = React.forwardRef(({ className, align = 'center', sideOffset = 4, ...props }, ref) => {
+  const cleanup = React.useRef(null);
+  const attach = React.useCallback((element) => {
+    cleanup.current?.();
+    cleanup.current = protectBookingBadgeSpace(element, { clearance: 12 });
+    if (typeof ref === 'function') ref(element);
+    else if (ref) ref.current = element;
+  }, [ref]);
+  return (
   <PopoverPrimitive.Portal>
     <PopoverPrimitive.Content
-      ref={ref}
+      ref={attach}
       align={align}
       sideOffset={sideOffset}
       className={cn(
@@ -19,7 +28,8 @@ const PopoverContent = React.forwardRef(({ className, align = 'center', sideOffs
       {...props}
     />
   </PopoverPrimitive.Portal>
-));
+  );
+});
 PopoverContent.displayName = PopoverPrimitive.Content.displayName;
 
 export { Popover, PopoverTrigger, PopoverContent };

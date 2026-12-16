@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { MapPlaceholder, useMapVisibility } from './ViewportMap';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 const GOOGLE_MAPS_SCRIPT_ID = "google-maps-javascript-api";
 let googleMapsPromise;
@@ -29,30 +31,16 @@ const loadGoogleMaps = (apiKey) => {
 
 const GooglePlaceMap = ({ position, query, fallbackQuery, title }) => {
   const containerRef = useRef(null);
+  const { frame, shown, show } = useMapVisibility();
+  const { currentLanguage } = useLanguage();
   const [hasError, setHasError] = useState(false);
-  const [apiKey, setApiKey] = useState(import.meta.env.VITE_GOOGLE_MAPS_API_KEY || "");
+  const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || "";
   const latitude = Number(position?.[0]);
   const longitude = Number(position?.[1]);
   const fallbackMapUrl = `https://www.google.com/maps?q=${encodeURIComponent(fallbackQuery || query)}&z=14&output=embed`;
 
   useEffect(() => {
-    if (apiKey) return;
-
-    let disposed = false;
-    fetch("/api/config")
-      .then((response) => response.ok ? response.json() : null)
-      .then((config) => {
-        if (!disposed && config?.googleMapsApiKey) setApiKey(config.googleMapsApiKey);
-      })
-      .catch(() => {});
-
-    return () => {
-      disposed = true;
-    };
-  }, [apiKey]);
-
-  useEffect(() => {
-    if (!apiKey || !containerRef.current) return;
+    if (!shown || !apiKey || !containerRef.current) return;
 
     let disposed = false;
     let marker;
@@ -121,21 +109,18 @@ const GooglePlaceMap = ({ position, query, fallbackQuery, title }) => {
       disposed = true;
       marker?.setMap(null);
     };
-  }, [apiKey, latitude, longitude, query, title]);
+  }, [shown, apiKey, latitude, longitude, query, title]);
 
-  if (!apiKey || hasError) {
-    return (
-      <iframe
+  return <div ref={frame} className="relative h-full w-full" data-map-frame>
+    {!shown ? <MapPlaceholder label={{ fr: 'Afficher la carte', en: 'Show map', es: 'Ver mapa' }[currentLanguage]} onClick={show} />
+     : (!apiKey || hasError) ? <iframe
         title={title}
         src={fallbackMapUrl}
         className="h-full w-full border-0"
         loading="lazy"
         referrerPolicy="no-referrer-when-downgrade"
-      />
-    );
-  }
-
-  return <div ref={containerRef} className="h-full w-full" role="region" aria-label={title} />;
+      /> : <div ref={containerRef} className="h-full w-full" role="region" aria-label={title} />}
+  </div>;
 };
 
 export default GooglePlaceMap;

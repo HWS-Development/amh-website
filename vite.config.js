@@ -1,4 +1,8 @@
 import path from 'node:path';
+import { readFile } from 'node:fs/promises';
+import { obtainCatalog } from './tools/fetch-public-catalog.mjs';
+import { photoCreditText } from './tools/neighborhood-media.mjs';
+import { neighborhoodCreditsPath } from './src/lib/neighborhoodPhoto.js';
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { createLogger, defineConfig, loadEnv } from 'vite';
@@ -625,7 +629,40 @@ const addTransformIndexHtml = {
 	},
 };
 
-console.warn = () => {};
+const devCatalog = {
+	name: 'amh-dev-catalog',
+	configureServer(server) {
+		let loading;
+		const photos = () => loading ||= Promise.all([obtainCatalog(), import('./tools/catalog-photos.mjs'), readFile(path.join(__dirname, 'src/lib/mgh-catalog.local.json'), 'utf8')])
+			.then(([data, { prepareCatalogPhotos }, snapshot]) => prepareCatalogPhotos(data, { scope: process.env.AMH_CATALOG_PHOTO_SCOPE || 'all', editorial: JSON.parse(snapshot) }))
+			.catch((error) => { loading = null; throw error; });
+		server.middlewares.use('/__amh-catalog.json', async (_req, res) => {
+			try {
+				const { source } = await photos();
+				res.setHeader('Content-Type', 'application/json; charset=utf-8');
+				res.end(JSON.stringify(source));
+			} catch (error) { res.statusCode = 503; res.end(error.message); }
+		});
+		server.middlewares.use(neighborhoodCreditsPath, async (_req, res) => {
+			try {
+				const { photoCredits } = await photos();
+				res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+				res.end(photoCreditText(photoCredits));
+			} catch (error) { res.statusCode = 503; res.end(error.message); }
+		});
+		server.middlewares.use('/media/riads', async (req, res, next) => {
+			const filename = /^\/([a-f0-9]{20}-(?:[1-9]\d{0,3}x[1-9]\d{0,3}|480|768)\.webp)$/.exec(new URL(req.url, 'http://localhost').pathname)?.[1];
+			if (!filename) return next();
+			try {
+				const { assetDir } = await photos();
+				const image = await readFile(path.join(assetDir, filename));
+				res.setHeader('Content-Type', 'image/webp');
+				res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+				res.end(req.method === 'HEAD' ? undefined : image);
+			} catch { res.statusCode = 404; res.end(); }
+		});
+	},
+};
 
 const logger = createLogger()
 const loggerError = logger.error
@@ -638,12 +675,12 @@ logger.error = (msg, options) => {
 	loggerError(msg, options);
 }
 
-export default defineConfig({
+export default defineConfig(({ isSsrBuild }) => ({
 	customLogger: logger,
 	plugins: [
-		...(isDev ? [inlineEditPlugin(), editModeDevPlugin(), iframeRouteRestorationPlugin(), partnerApiDevPlugin()] : []),
+		...(isDev ? [inlineEditPlugin(), editModeDevPlugin(), iframeRouteRestorationPlugin(), partnerApiDevPlugin(), devCatalog] : []),
 		react(),
-		addTransformIndexHtml
+		...(isDev ? [addTransformIndexHtml] : [])
 	],
 	server: {
 		cors: true,
@@ -659,7 +696,11 @@ export default defineConfig({
 		},
 	},
 	build: {
+		outDir: process.env.AMH_DIST || 'dist',
+		manifest: !isSsrBuild,
+		cssCodeSplit: false,
 		rollupOptions: {
+			...(!isSsrBuild ? { input: { index: path.resolve(__dirname, 'index.html'), privacy: path.resolve(__dirname, 'src/consent-entry.js') } } : {}),
 			external: [
 				'@babel/parser',
 				'@babel/traverse',
@@ -667,5 +708,6 @@ export default defineConfig({
 				'@babel/types'
 			]
 		}
-	}
-});
+	},
+	ssr: { noExternal: ['gsap', 'react-icons', 'react-helmet', 'use-query-params', 'serialize-query-params'] },
+}));

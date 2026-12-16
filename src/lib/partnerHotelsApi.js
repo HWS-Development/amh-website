@@ -7,7 +7,7 @@
  * Raw fetch functions throw on error (for TanStack Query).
  * React Query hooks provide caching, deduplication, and automatic refetch.
  */
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 const PARTNER_ORG_CACHE_KEY = 'partnerHotelOrganizations';
 
@@ -43,7 +43,7 @@ export function slugifyPropertyName(value = '') {
 export function buildPropertyDetailHref(propertyType, hotelName) {
   const typeSlug = slugifyPropertyName(propertyType) || 'property';
   const nameSlug = slugifyPropertyName(hotelName);
-  return nameSlug ? `/${typeSlug}/${nameSlug}` : '/all-properties';
+  return nameSlug ? `/${typeSlug}/${nameSlug}` : '/all-riads';
 }
 
 export function idToLabel(id) {
@@ -127,7 +127,7 @@ async function fetchAllHotels() {
       `  Body preview: ${preview.substring(0, 200)}`
     );
   }
-  const body = await res.json();
+  const body = localizeMediaTree(await res.json());
   if (!res.ok || !body.success) {
     throw new Error(
       `Partner API route error (status ${res.status}):\n` +
@@ -153,7 +153,7 @@ async function fetchFilteredHotels(filters = {}) {
       `  Body preview: ${preview.substring(0, 200)}`
     );
   }
-  const body = await res.json();
+  const body = localizeMediaTree(await res.json());
   if (!res.ok || !body.success) {
     throw new Error(
       `Partner API route error (status ${res.status}):\n` +
@@ -181,7 +181,7 @@ async function fetchHotelById(id) {
       `  Body preview: ${preview.substring(0, 200)}`
     );
   }
-  const body = await res.json();
+  const body = localizeMediaTree(await res.json());
   if (!res.ok || !body.success) {
     throw new Error(
       `Partner API route error (status ${res.status}):\n` +
@@ -220,11 +220,12 @@ export async function fetchPartnerHotelById(id) {
  * Hook to fetch all partner hotels with caching.
  */
 export function usePartnerHotels() {
+  const published = useQueryClient().getQueryDefaults(['partner-hotels']).staleTime === Infinity;
   return useQuery({
     queryKey: ['partner-hotels'],
     queryFn: fetchAllHotels,
-    staleTime: 5 * 60 * 1000,
-    gcTime: 10 * 60 * 1000,
+    staleTime: published ? Infinity : 5 * 60 * 1000,
+    gcTime: published ? Infinity : 10 * 60 * 1000,
   });
 }
 
@@ -278,3 +279,4 @@ export function useFilteredHotels(filters = {}, enabled = true) {
     gcTime: 5 * 60 * 1000,
   });
 }
+import { localizeMediaTree } from './localMedia';

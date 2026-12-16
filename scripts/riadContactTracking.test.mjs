@@ -8,9 +8,20 @@ afterEach(() => {
   else globalThis.window = originalWindow;
 });
 
-function setup(gtag) {
-  globalThis.window = { location: { pathname: '/riad/riad-mazaya/' }, gtag };
+function setup(gtag, allowed = () => true) {
+  globalThis.window = { location: { pathname: '/fr/riad/riad-mazaya/' }, gtag, hwsConsent: { allowed } };
 }
+
+test('consent : no tag before explicit permission; analytics does not imply marketing', () => {
+  const calls = [];
+  const event = { currentTarget: { href: 'tel:+212660535613' } };
+  setup((...args) => calls.push(args), () => false);
+  trackRiadContactClick(event, 'appeler', 'Riad Mazaya');
+  assert.equal(calls.length, 0);
+  window.hwsConsent.allowed = (kind) => kind === 'analytics';
+  trackRiadContactClick(event, 'appeler', 'Riad Mazaya');
+  assert.deepEqual(calls.map((entry) => entry[1]), ['clic_contact']);
+});
 
 for (const [type, href] of [
   ['appeler', 'tel:+212660535613'],

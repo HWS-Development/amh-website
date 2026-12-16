@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/contexts/LanguageContext";
 import { MapPin, Star } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -23,21 +23,16 @@ const RiadListItem = ({ riad }) => {
     typeof riad.rating_avg === "number" && !Number.isNaN(riad.rating_avg);
 
   return (
-    <div className="group flex flex-col md:flex-row gap-4 p-4 bg-white border border-gray-200 hover:shadow-lg transition-shadow">
+    <div data-property-no-photo={!riad.imageUrl ? riad.id : undefined} className="group flex flex-col md:flex-row gap-4 p-4 bg-white border border-gray-200 hover:shadow-lg transition-shadow">
       {/* IMAGE */}
-      <div className="relative shrink-0">
+      {riad.imageUrl && <div className="relative shrink-0">
         <Link to={detailHref}>
-          {riad.imageUrl ? (
-            <OptimizedImage
+          <OptimizedImage
               src={riad.imageUrl}
               alt={riad.hotelName}
+              sizes="(min-width: 768px) 208px, 91vw"
               className="h-44 w-full md:h-32 md:w-52 object-cover"
-            />
-          ) : (
-            <div className="grid h-44 w-full place-items-center bg-brand-beige p-8 md:h-32 md:w-52">
-              <img src="/images/logo_mgh.svg" alt="" className="h-full w-full object-contain opacity-35" />
-            </div>
-          )}
+          />
         </Link>
 
         {hasRating && (
@@ -53,7 +48,7 @@ const RiadListItem = ({ riad }) => {
             )}
           </div>
         )}
-      </div>
+      </div>}
 
       {/* CONTENT */}
       <div className="flex-1 min-w-0 flex flex-col">
@@ -63,6 +58,7 @@ const RiadListItem = ({ riad }) => {
             {riad.hotelName}
           </h3>
         </Link>
+        {!riad.imageUrl && <p className="mt-2 text-xs text-brand-ink/70">{t('propertyPhotoNotProvided')}{hasRating ? ` · ${riad.rating_avg.toFixed(1)}` : ''}</p>}
         {riad.description && (
           <p className="mt-1 text-sm text-gray-600 line-clamp-2">
             {riad.description}

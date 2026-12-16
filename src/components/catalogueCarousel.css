@@ -1,0 +1,34 @@
+.amh-city-carousel-arrow-icon {
+  width: 0;
+  height: 0;
+  border-block: 26px solid transparent;
+  transition: transform .25s;
+}
+.amh-city-carousel-prev .amh-city-carousel-arrow-icon { border-right: 24px solid #bf673e; }
+.amh-city-carousel-next .amh-city-carousel-arrow-icon { border-left: 24px solid #bf673e; }
+.amh-neighborhood-carousel .amh-city-carousel-arrow { display: none; }
+
+/* Share the same compact rail on both home decks. Only the triangle is
+   narrow: its transparent 44px hit area extends over the photo edge. */
+@media (max-width: 767px), (min-width: 768px) and (max-width: 1023px) and (max-height: 520px) and (orientation: landscape) and (pointer: coarse) {
+  .amh-city-carousel { --amh-carousel-gutter: 20px; padding-inline: var(--amh-carousel-gutter); }
+  .amh-neighborhood-carousel .amh-city-carousel-arrow { display: grid; }
+  .amh-city-carousel .amh-city-carousel-prev { left: 0; }
+  .amh-city-carousel .amh-city-carousel-next { right: 0; }
+  .amh-city-carousel .amh-city-carousel-prev .amh-city-carousel-arrow-icon { justify-self: start; margin-left: 3px; border-right-width: 14px; }
+  .amh-city-carousel .amh-city-carousel-next .amh-city-carousel-arrow-icon { justify-self: end; margin-right: 3px; border-left-width: 14px; }
+  .amh-city-carousel .amh-city-carousel-arrow-icon { border-block-width: 17px; }
+  .amh-city-carousel .amh-city-carousel-viewport { overflow: hidden; }
+  .amh-city-carousel .amh-city-carousel-track { margin-inline-start: 0; gap: 16px; }
+  .amh-city-carousel .carousel-slide { flex-basis: 100%; padding-inline-start: 0; }
+  .amh-neighborhood-carousel .amh-city-carousel-track { display: flex; }
+}
+@media (max-width: 767px) {
+  .amh-city-carousel { margin-inline: -6vw; }
+}
+@media (min-width: 768px) and (max-width: 1023px) and (max-height: 520px) and (orientation: landscape) and (pointer: coarse) {
+  .amh-city-carousel { max-width: 36rem; margin-inline: auto; }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .amh-city-carousel-arrow:not(:disabled):hover .amh-city-carousel-arrow-icon { transform: scale(1.1); }
+}

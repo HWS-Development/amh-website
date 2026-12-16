@@ -10,6 +10,7 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+public/media/perf/
 *.local
 
 # Local env files
@@ -35,4 +36,3 @@ graphify-out/
 scripts/mgh_dashboard_dump.sql
 scripts/mgh_dashboard_dump.sql.zip
 scripts/dump_parts/
-

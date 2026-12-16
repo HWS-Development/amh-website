@@ -1,32 +1,8 @@
-import { useRef, useEffect } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Check } from "lucide-react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-gsap.registerPlugin(ScrollTrigger);
 
 const DestinationGoodToKnow = ({ goodToKnow, sectionRef }) => {
   const { t } = useLanguage();
-  const listRef = useRef(null);
-
-  useEffect(() => {
-    if (!goodToKnow?.length || !listRef.current) return;
-    const ctx = gsap.context(() => {
-      gsap.from(listRef.current.children, {
-        y: 20,
-        duration: 0.6,
-        stagger: 0.08,
-        ease: "power2.out",
-        scrollTrigger: {
-          trigger: listRef.current,
-          start: "top 82%",
-          once: true,
-        },
-      });
-    }, listRef);
-    return () => ctx.revert();
-  }, [goodToKnow]);
 
   if (!goodToKnow || goodToKnow.length === 0) return null;
 
@@ -50,8 +26,7 @@ const DestinationGoodToKnow = ({ goodToKnow, sectionRef }) => {
         </div>
 
         <div
-          ref={listRef}
-          className="mt-12 grid gap-5 md:grid-cols-2"
+          className="amh-editorial-entry mt-12 grid gap-5 md:grid-cols-2"
         >
           {goodToKnow.map((item, index) => (
             <div

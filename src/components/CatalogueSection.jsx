@@ -1,5 +1,5 @@
 import React, { useDeferredValue, useEffect, useState, useMemo, useCallback, useRef } from "react";
-import { Loader2, Search, Filter, X } from "lucide-react";
+import { Loader2, Search } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -9,41 +9,30 @@ import { getAvailableFilterOptions, mapPartnerHotelToRiad } from "@/lib/partnerH
 import RiadCard from "@/components/RiadCard";
 import SectionHeader from "@/components/ui/SectionHeader";
 import FilterDrawer from "@/components/FilterDrawer";
+import ActiveCatalogueFilters from '@/components/ActiveCatalogueFilters';
+import { activeCatalogueFilters, emptyCatalogueFilters, withoutCatalogueFilter } from '@/lib/catalogueFilters';
 import useEmblaCarousel from "embla-carousel-react";
 import { gsapEase, duration, stagger } from "@/lib/motion";
+import { useSiteReducedMotion } from '@/lib/useSiteReducedMotion';
+import CarouselArrows from '@/components/CarouselArrows';
+import CatalogueFilterButton from '@/components/CatalogueFilterButton';
 
 gsap.registerPlugin(ScrollTrigger);
 
 const shuffleArray = (array) => {
   const shuffled = [...array];
+  let seed = 27_493;
   for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    const j = seed % (i + 1);
     [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
   }
   return shuffled;
 };
 
-const TriangleArrow = ({ direction }) => {
-  if (direction === "left") {
-    return (
-      <span
-        aria-hidden="true"
-        className="block h-0 w-0 border-y-[20px] border-y-transparent border-r-[18px] md:border-y-[26px] md:border-r-[24px]"
-        style={{ borderRightColor: "#bf673e" }}
-      />
-    );
-  }
-  return (
-    <span
-      aria-hidden="true"
-      className="block h-0 w-0 border-y-[20px] border-y-transparent border-l-[18px] md:border-y-[26px] md:border-l-[24px]"
-      style={{ borderLeftColor: "#bf673e" }}
-    />
-  );
-};
-
 const CityCarousel = ({ cityName, riads, index, totalCities }) => {
   const containerRef = useRef(null);
+  const reduce = useSiteReducedMotion();
   const [emblaRef, emblaApi] = useEmblaCarousel({
     align: "start",
     loop: false,
@@ -52,48 +41,56 @@ const CityCarousel = ({ cityName, riads, index, totalCities }) => {
   });
   const [canScrollPrev, setCanScrollPrev] = useState(false);
   const [canScrollNext, setCanScrollNext] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(6);
+  const visibleRiads = riads.slice(0, visibleCount);
 
   const onSelect = useCallback(() => {
     if (!emblaApi) return;
     setCanScrollPrev(emblaApi.canScrollPrev());
-    setCanScrollNext(emblaApi.canScrollNext());
-  }, [emblaApi]);
+    setCanScrollNext(emblaApi.canScrollNext() || visibleCount < riads.length);
+    if (visibleCount < riads.length && emblaApi.slidesInView().some((index) => index >= visibleCount - 2)) {
+      setVisibleCount((count) => Math.max(count, visibleCount + 6));
+    }
+  }, [emblaApi, riads.length, visibleCount]);
 
   useEffect(() => {
     if (!emblaApi) return;
     onSelect();
     emblaApi.on("select", onSelect);
     emblaApi.on("reInit", onSelect);
+    emblaApi.on("slidesInView", onSelect);
     return () => {
       emblaApi.off("select", onSelect);
       emblaApi.off("reInit", onSelect);
+      emblaApi.off("slidesInView", onSelect);
     };
   }, [emblaApi, onSelect]);
 
   useEffect(() => {
-    if (!riads.length || !containerRef.current) return;
+    if (!riads.length || !containerRef.current || reduce) return;
     const ctx = gsap.context(() => {
       gsap.from(".city-heading-row > *", {
-        y: 20, opacity: 0, duration: duration.slow, stagger: stagger.tight,
+        y: 20, duration: duration.slow, stagger: stagger.tight,
         ease: gsapEase.editorial,
         scrollTrigger: { trigger: containerRef.current, start: "top 82%", once: true },
       });
       gsap.from(".carousel-slide", {
-        y: 32, opacity: 0, duration: duration.slow, stagger: stagger.tight,
+        // Keep the listing readable at #discover and if scroll activation fails.
+        y: 32, duration: duration.slow, stagger: stagger.tight,
         ease: gsapEase.editorial,
         scrollTrigger: { trigger: containerRef.current, start: "top 82%", once: true },
       });
     }, containerRef);
     return () => ctx.revert();
-  }, [riads]);
+  }, [riads, reduce]);
 
   return (
-    <div ref={containerRef} className="mb-20 last:mb-0">
+    <div ref={containerRef} data-city-carousel className="mb-20 last:mb-0">
       <div className="city-heading-row flex items-end justify-between flex-wrap gap-4 mb-10">
         <div className="flex items-baseline gap-5">
           <span className="font-display italic text-brand-action text-[1.5rem] md:text-[1.75rem] leading-none font-medium">
-            {String(index + 1).padStart(2, "0")}
-            <span className="text-brand-ink/30 ml-1.5 not-italic">/{String(totalCities).padStart(2, "0")}</span>
+            {index + 1}
+            <span className="text-brand-ink/30 ml-1.5 not-italic">/{totalCities}</span>
           </span>
           <h2 className="font-display text-brand-ink text-[clamp(2rem,4.5vw,3.5rem)] leading-[1] tracking-tight font-medium">
             {cityName}
@@ -105,36 +102,22 @@ const CityCarousel = ({ cityName, riads, index, totalCities }) => {
         </span>
       </div>
 
-      <div className="relative">
-        <button
-          onClick={() => emblaApi?.scrollPrev()}
-          disabled={!canScrollPrev}
-          className="group/arrow absolute left-[-2.75rem] md:left-[-3.35rem] top-1/2 -translate-y-1/2 z-10 p-2 disabled:opacity-35 disabled:pointer-events-none"
-          aria-label="Previous"
-        >
-          <span className="block transition-transform duration-300 group-hover/arrow:scale-110 group-hover/arrow:drop-shadow-[0_0_12px_rgba(191,103,62,0.5)]">
-            <TriangleArrow direction="left" />
-          </span>
-        </button>
-        <button
-          onClick={() => emblaApi?.scrollNext()}
-          disabled={!canScrollNext}
-          className="group/arrow absolute right-[-2.75rem] md:right-[-3.35rem] top-1/2 -translate-y-1/2 z-10 p-2 disabled:opacity-35 disabled:pointer-events-none"
-          aria-label="Next"
-        >
-          <span className="block transition-transform duration-300 group-hover/arrow:scale-110 group-hover/arrow:drop-shadow-[0_0_12px_rgba(191,103,62,0.5)]">
-            <TriangleArrow direction="right" />
-          </span>
-        </button>
+      <div className="amh-city-carousel relative">
+        <CarouselArrows
+          onPrevious={canScrollPrev ? () => emblaApi?.scrollPrev(reduce) : undefined}
+          onNext={canScrollNext ? () => {
+            if (emblaApi?.canScrollNext()) emblaApi.scrollNext(reduce);
+            else if (visibleCount < riads.length) setVisibleCount((count) => count + 6);
+          } : undefined} />
 
-        <div ref={emblaRef} className="overflow-hidden">
-          <div className="flex -ml-5 md:-ml-6">
-            {riads.map((riad) => (
+        <div ref={emblaRef} data-carousel-viewport className="overflow-hidden">
+          <div className="amh-city-carousel-track flex gap-4 md:gap-0 md:-ml-6 [touch-action:pan-y_pinch-zoom]">
+            {visibleRiads.map((riad) => (
               <div
                 key={riad.id}
-                className="carousel-slide min-w-0 shrink-0 grow-0 basis-[85%] sm:basis-1/2 lg:basis-1/3 pl-5 md:pl-6"
+                className="carousel-slide min-w-0 shrink-0 grow-0 basis-full md:basis-1/2 lg:basis-1/3 md:pl-6"
               >
-                <RiadCard riad={riad} />
+                <RiadCard riad={riad} imageSizes="(min-width: 1600px) 500px, (min-width: 1024px) 31vw, (min-width: 768px) and (max-height: 520px) and (pointer: coarse) and (orientation: landscape) 536px, (min-width: 768px) 46vw, calc(100vw - 40px)" />
               </div>
             ))}
           </div>
@@ -149,14 +132,7 @@ export default function CatalogueSection() {
   const { data: hotelsData, isLoading } = usePartnerHotels();
   const { data: partnerCatalogs } = usePartnerCatalogs();
 
-  const [filters, setFilters] = useState({
-    city_id: null,
-    neighborhood_id: null,
-    property_type_id: null,
-    amenity_ids: [],
-    service_ids: [],
-    rating: null,
-  });
+  const [filters, setFilters] = useState(emptyCatalogueFilters);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [search, setSearch] = useState("");
   const deferredSearch = useDeferredValue(search);
@@ -226,16 +202,8 @@ export default function CatalogueSection() {
     return groups;
   }, [filtered]);
 
-  const activeFiltersCount = useMemo(() => {
-    let n = 0;
-    if (filters.city_id) n++;
-    if (filters.neighborhood_id) n++;
-    if (filters.property_type_id) n++;
-    if (filters.rating) n++;
-    if (filters.amenity_ids?.length) n += filters.amenity_ids.length;
-    if (filters.service_ids?.length) n += filters.service_ids.length;
-    return n;
-  }, [filters]);
+  const selected = activeCatalogueFilters(filters, filterOptions, { search: deferredSearch, locale: currentLanguage, t });
+  const activeFiltersCount = selected.length;
 
   const visibleCities = filterOptions.cities
     .map((city) => ({ slug: city.id, name: city.label, riads: groupedByCity[city.id] || [] }))
@@ -244,12 +212,13 @@ export default function CatalogueSection() {
   const totalCount = filtered.length;
 
   const clearFilters = useCallback(() => {
-    setFilters({ city_id: null, neighborhood_id: null, property_type_id: null, amenity_ids: [], service_ids: [], rating: null });
+    setFilters(emptyCatalogueFilters());
     setSearch("");
   }, []);
 
-  const removeFilter = (key) => {
-    setFilters((prev) => ({ ...prev, [key]: null }));
+  const removeFilter = (filter) => {
+    if (filter.field === 'search') setSearch('');
+    else setFilters((prev) => withoutCatalogueFilter(prev, filter));
   };
 
   if (loading) {
@@ -288,63 +257,10 @@ export default function CatalogueSection() {
               </div>
             </div>
 
-            <button
-              onClick={() => setIsFilterOpen(true)}
-              className={`relative h-14 px-7 flex items-center justify-center gap-3 font-bold uppercase tracking-[0.14em] text-sm transition-all shadow-lg hover:shadow-2xl active:scale-95 font-montserrat group overflow-hidden ${
-                activeFiltersCount > 0
-                  ? "bg-brand-action text-white"
-                  : "bg-brand-ink text-white hover:bg-brand-action"
-              }`}
-            >
-              <span className="absolute inset-0 -translate-x-full group-hover:translate-x-0 bg-gradient-to-r from-transparent via-white/15 to-transparent transition-transform duration-700" />
-              <Filter className="relative w-5 h-5 transition-transform duration-300 group-hover:rotate-12" />
-              <span className="relative">{t("filtersOpen") || "Filters"}</span>
-              {activeFiltersCount > 0 && (
-                <span className="relative ml-1 w-7 h-7 bg-white text-brand-action rounded-full flex items-center justify-center text-xs font-extrabold shadow-md">
-                  {activeFiltersCount}
-                </span>
-              )}
-            </button>
+            <CatalogueFilterButton count={activeFiltersCount} open={isFilterOpen} onOpen={() => setIsFilterOpen(true)} />
           </div>
 
-          {/* Active filter chips */}
-          {activeFiltersCount > 0 && (
-            <div className="flex flex-wrap items-center gap-2 mt-3">
-              {filters.city_id && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-brand-action/10 text-brand-action text-[0.65rem] font-semibold font-montserrat uppercase tracking-[0.1em]">
-                  {filterOptions.cities.find((c) => c.id === filters.city_id)?.label || filters.city_id}
-                  <button onClick={() => setFilters((p) => ({ ...p, city_id: null, neighborhood_id: null }))} className="ml-1 hover:text-brand-ink"><X className="w-3 h-3" /></button>
-                </span>
-              )}
-              {filters.property_type_id && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-brand-action/10 text-brand-action text-[0.65rem] font-semibold font-montserrat uppercase tracking-[0.1em]">
-                  {filterOptions.propertyTypes.find((p) => p.id === filters.property_type_id)?.label || filters.property_type_id}
-                  <button onClick={() => removeFilter("property_type_id")} className="ml-1 hover:text-brand-ink"><X className="w-3 h-3" /></button>
-                </span>
-              )}
-              {filters.amenity_ids.map((aid) => (
-                <span key={aid} className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-brand-action/10 text-brand-action text-[0.65rem] font-semibold font-montserrat uppercase tracking-[0.1em]">
-                  {filterOptions.amenities.find((a) => a.id === aid)?.label || aid}
-                  <button onClick={() => setFilters((p) => ({ ...p, amenity_ids: p.amenity_ids.filter((x) => x !== aid) }))} className="ml-1 hover:text-brand-ink"><X className="w-3 h-3" /></button>
-                </span>
-              ))}
-              {(filters.service_ids || []).map((sid) => (
-                <span key={sid} className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-brand-action/10 text-brand-action text-[0.65rem] font-semibold font-montserrat uppercase tracking-[0.1em]">
-                  {filterOptions.services.find((s) => s.id === sid)?.label || sid}
-                  <button onClick={() => setFilters((p) => ({ ...p, service_ids: (p.service_ids || []).filter((x) => x !== sid) }))} className="ml-1 hover:text-brand-ink"><X className="w-3 h-3" /></button>
-                </span>
-              ))}
-              {filters.rating && (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-brand-action/10 text-brand-action text-[0.65rem] font-semibold font-montserrat uppercase tracking-[0.1em]">
-                  {filters.rating}+
-                  <button onClick={() => setFilters((p) => ({ ...p, rating: null }))} className="ml-1 hover:text-brand-ink"><X className="w-3 h-3" /></button>
-                </span>
-              )}
-              <button onClick={clearFilters} className="inline-flex items-center gap-1.5 px-3 h-8 text-[0.65rem] font-semibold uppercase tracking-[0.1em] text-brand-ink/50 hover:text-brand-action transition-colors font-montserrat">
-                {t("resetAll") || "Reset all"}
-              </button>
-            </div>
-          )}
+          <ActiveCatalogueFilters selected={selected} onRemove={removeFilter} onReset={clearFilters} />
 
           <div className="mt-4 flex items-center justify-between px-1">
             <span className="text-sm font-semibold text-gray-600">
@@ -386,6 +302,7 @@ export default function CatalogueSection() {
         amenities={filterOptions.amenities}
         services={filterOptions.services}
         onFiltersChange={(next) => { setFilters(next); }}
+        onReset={clearFilters}
         resultCount={totalCount}
         riadsMap={riadsMap}
         t={t}

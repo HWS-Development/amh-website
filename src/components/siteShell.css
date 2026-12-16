@@ -1,0 +1,110 @@
+.amh-site-header { transition: transform .25s ease-out, visibility 0s; }
+.amh-site-header[data-shown='false'] { transform: translateY(-100%); visibility: hidden; pointer-events: none; }
+.amh-menu-scrim { animation: amh-scrim .3s ease-out both; }
+.amh-menu-panel { animation: amh-menu .5s cubic-bezier(.22,1,.36,1) both; }
+@keyframes amh-scrim { from { opacity: 0; } to { opacity: 1; } }
+@keyframes amh-menu { from { transform: translateX(100%); } to { transform: translateX(0); } }
+.amh-back-to-top { transition: transform .2s, opacity .2s; }
+.amh-back-to-top[hidden] { display: none; }
+:root {
+  --amh-badge-size: 78px;
+  --amh-badge-inline: max(12px, env(safe-area-inset-left, 0px));
+  --amh-badge-bottom: max(16px, env(safe-area-inset-bottom, 0px));
+  --amh-badge-clearance: 22px;
+  --amh-badge-reserve: calc(var(--amh-badge-size) + var(--amh-badge-bottom) + 12px);
+}
+@media (min-width: 640px) {
+  :root {
+    --amh-badge-size: 90px;
+    --amh-badge-inline: max(20px, env(safe-area-inset-left, 0px));
+    --amh-badge-bottom: max(22px, env(safe-area-inset-bottom, 0px));
+  }
+}
+@media (min-width: 1024px) {
+  :root {
+    --amh-badge-size: 128px;
+    --amh-badge-bottom: calc(max(22px, env(safe-area-inset-bottom, 0px)) + 70px);
+  }
+}
+
+.fab-book-direct {
+  z-index: 13000;
+  width: var(--amh-badge-size);
+  height: var(--amh-badge-size);
+  bottom: var(--amh-badge-bottom);
+  left: var(--amh-badge-inline);
+  translate: 0 var(--amh-badge-shift, 0px);
+  --amh-badge-lift: -3px;
+  --amh-badge-tilt: -3deg;
+  --amh-badge-duration: 2.4s;
+}
+@media (min-width: 1024px) {
+  .fab-book-direct { --amh-badge-lift: -10px; --amh-badge-tilt: -6deg; --amh-badge-duration: 3.8s; }
+}
+/* Full-screen UI reserves space rather than masking the brand. An active
+   modal keeps its own focus/pointer boundary and the badge remains visible. */
+:root.show--consent .fab-book-direct,
+:root.show--preferences .fab-book-direct,
+:root:has([data-badge-panel]) .fab-book-direct {
+  --amh-badge-motion: paused;
+  translate: none;
+}
+:root:has([data-badge-panel]) .fab-book-direct,
+:root.show--preferences .fab-book-direct { pointer-events: none; }
+
+@media (max-width: 767px) {
+  .amh-menu-panel[data-badge-panel], .amh-amenities-panel[data-badge-panel] { padding-bottom: var(--amh-badge-reserve); }
+  .amh-filters-panel[data-badge-panel] { bottom: var(--amh-badge-reserve); height: auto; }
+  .amh-amenities-panel[data-badge-panel] > .relative { max-height: calc(100dvh - var(--amh-badge-reserve) - 16px); }
+}
+@media (min-width: 768px) and (max-width: 1023px) and (max-height: 520px) {
+  .amh-amenities-panel[data-badge-panel] { padding-inline-start: calc(var(--amh-badge-inline) + var(--amh-badge-size) + 12px); }
+}
+.amh-fab-ring, .fab-book-direct::before {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.amh-fab-ring { inset: -4px; border: 1px dashed rgb(191 103 62 / .65); }
+.fab-book-direct::before { content: ''; inset: -3px; opacity: 0; border: 2px solid rgb(191 103 62 / .7); }
+.amh-fab-photo { filter: drop-shadow(0 6px 10px rgb(29 29 27 / .28)); }
+
+/* Keep the hit area stationary. One short cue, then a quiet rest state. */
+@media (prefers-reduced-motion: no-preference) {
+  .amh-fab-ring { animation: amh-fab-orbit var(--amh-badge-duration) linear; }
+  .fab-book-direct::before { animation: amh-fab-halo var(--amh-badge-duration) ease-out; }
+  .amh-fab-photo {
+    animation: amh-fab-lift var(--amh-badge-duration) cubic-bezier(.22,1,.36,1);
+    transition: scale .22s ease-out, translate .22s ease-out;
+  }
+  .amh-fab-ring, .amh-fab-photo, .fab-book-direct::before { animation-play-state: var(--amh-badge-motion, running); }
+  .fab-book-direct:active .amh-fab-photo { scale: .95; }
+  @media (hover:hover) and (pointer:fine) {
+    .fab-book-direct:is(:hover, :focus-visible) .amh-fab-photo { scale: 1.07; translate: 0 -4px; }
+  }
+}
+@keyframes amh-fab-orbit { to { transform: rotate(360deg); } }
+@keyframes amh-fab-lift {
+  0%, 43%, 85%, 100% { transform: none; }
+  19% { transform: translateY(var(--amh-badge-lift)) rotate(var(--amh-badge-tilt)); }
+  61% { transform: translateY(calc(var(--amh-badge-lift) * .55)) rotate(calc(var(--amh-badge-tilt) * -.5)); }
+}
+@keyframes amh-fab-halo {
+  0%, 48%, 100% { transform: scale(1); opacity: 0; }
+  9%, 56% { opacity: .7; }
+  43%, 88% { transform: scale(1.2); opacity: 0; }
+}
+
+/* Leave a gutter beside the desktop footer, and a row below it on phones. */
+@media (min-width: 768px) {
+  .amh-site-footer > .content-wrapper {
+    padding-inline-start: max(5%, calc(var(--amh-badge-inline) + var(--amh-badge-size) + var(--amh-badge-clearance) + 2px - max(0px, (100vw - 1280px) / 2)));
+  }
+}
+@media (max-width: 767px) {
+  .amh-site-footer { padding-bottom: calc(var(--amh-badge-size) + var(--amh-badge-bottom) + var(--amh-badge-clearance) + 4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .amh-site-header,.amh-back-to-top { transition: none; }
+  .amh-menu-scrim,.amh-menu-panel { animation: none; }
+}

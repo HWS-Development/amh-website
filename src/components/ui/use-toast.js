@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react"
+import { useSyncExternalStore, useEffect } from "react"
 
 const TOAST_LIMIT = 1
 
@@ -65,16 +65,10 @@ export const toast = ({ ...props }) => {
   }
 }
 
+const noToasts = { toasts: [] }
+
 export function useToast() {
-  const [state, setState] = useState(toastStore.getState())
-  
-  useEffect(() => {
-    const unsubscribe = toastStore.subscribe((state) => {
-      setState(state)
-    })
-    
-    return unsubscribe
-  }, [])
+  const state = useSyncExternalStore(toastStore.subscribe, toastStore.getState, () => noToasts)
   
   useEffect(() => {
     const timeouts = []

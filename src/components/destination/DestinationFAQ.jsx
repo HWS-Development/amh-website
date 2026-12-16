@@ -1,4 +1,3 @@
-import { useRef, useEffect } from "react";
 import {
   Accordion,
   AccordionContent,
@@ -6,40 +5,18 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { useLanguage } from "@/contexts/LanguageContext";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-gsap.registerPlugin(ScrollTrigger);
 
 const DestinationFAQ = ({ faq, sectionRef }) => {
   const { t } = useLanguage();
-  const headerRef = useRef(null);
 
   const resolvedFaq = faq || [];
-
-  useEffect(() => {
-    if (!resolvedFaq?.length || !headerRef.current) return;
-    const ctx = gsap.context(() => {
-      gsap.from(headerRef.current, {
-        y: 30,
-        duration: 0.8,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: headerRef.current,
-          start: "top 82%",
-          once: true,
-        },
-      });
-    }, headerRef);
-    return () => ctx.revert();
-  }, [resolvedFaq]);
 
   if (!resolvedFaq || resolvedFaq.length === 0) return null;
 
   return (
     <section id="faq" ref={sectionRef} className="py-20 md:py-32 bg-white relative">
       <div className="content-wrapper max-w-3xl mx-auto">
-        <div ref={headerRef} className="text-center mb-14">
+        <div className="amh-editorial-entry text-center mb-14">
           <span className="font-montserrat uppercase tracking-[0.35em] text-[0.6rem] text-brand-action font-semibold">
             {t("questions") || "Questions"}
           </span>

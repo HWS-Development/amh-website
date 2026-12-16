@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { Helmet } from 'react-helmet';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
+import { Link } from '@/contexts/LanguageContext';
 import { ArrowUpRight, Loader2, MapPin, Search } from 'lucide-react';
 import Breadcrumb from '@/components/Breadcrumb';
 import OptimizedImage from '@/components/ui/OptimizedImage';
@@ -59,15 +59,8 @@ const MedinaQuartiersPage = () => {
     setSearchParams(next);
   };
 
-  const pageTitle = `${t('medinaQuartiersTitle')} · MGH`;
-
   return (
     <>
-      <Helmet>
-        <title>{pageTitle}</title>
-        <meta name="description" content={t('medinaQuartiersSubtitle')} />
-      </Helmet>
-
       <div className="min-h-screen bg-gradient-to-b from-white via-brand-beige/20 to-white pt-24">
         <header className="border-y border-brand-ink/5 bg-brand-beige/35 py-12 md:py-16">
           <div className="content-wrapper">
@@ -89,7 +82,7 @@ const MedinaQuartiersPage = () => {
           </div>
         </header>
 
-        <main className="content-wrapper section-padding">
+        <section className="content-wrapper section-padding" aria-label={t('medinaQuartiersTitle')}>
           <div className="mb-10 grid gap-3 md:grid-cols-[1fr_260px]">
             <label className="relative block">
               <span className="sr-only">{t('searchByName')}</span>
@@ -132,7 +125,7 @@ const MedinaQuartiersPage = () => {
           ) : (
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {visibleNeighborhoods.map((neighborhood) => (
-                <article key={neighborhood.id} className="group overflow-hidden bg-white shadow-[0_20px_55px_-35px_rgba(29,29,27,0.45)]">
+                <article key={neighborhood.id} data-neighborhood-id={neighborhood.id} className="group overflow-hidden bg-white shadow-[0_20px_55px_-35px_rgba(29,29,27,0.45)]">
                   <Link
                     to={`/all-riads?city=${encodeURIComponent(neighborhood.city_id || '')}&quartier=${encodeURIComponent(neighborhood.id)}`}
                     className="block"
@@ -141,7 +134,9 @@ const MedinaQuartiersPage = () => {
                       {neighborhood.image ? (
                         <OptimizedImage
                           src={neighborhood.image}
-                          alt={neighborhood.name}
+                          data-neighborhood-photo={neighborhood.id}
+                          alt={neighborhood.imageProperty ? t('quartierPropertyPhoto', { name: neighborhood.name, property: neighborhood.imageProperty }) : t('quartierAlt', { name: neighborhood.name })}
+                          sizes="(min-width: 1280px) 390px, (min-width: 1024px) 31vw, (min-width: 640px) 47vw, 92vw"
                           className="h-full w-full object-cover transition-transform duration-1000 group-hover:scale-105"
                         />
                       ) : (
@@ -178,7 +173,7 @@ const MedinaQuartiersPage = () => {
               ))}
             </div>
           )}
-        </main>
+        </section>
       </div>
     </>
   );

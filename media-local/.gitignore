@@ -1,0 +1,6 @@
+baseline/
+originals/
+hydration-cache/
+build-backups/
+.download-*
+*.log

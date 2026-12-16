@@ -1,4 +1,5 @@
 import { extractCentraHotelId, extractCentraOrganizationId, idToLabel } from "@/lib/partnerHotelsApi";
+import { isNeighborhoodPhoto } from './neighborhoodPhoto.js';
 
 const FALLBACK_LANGUAGES = ["fr", "en", "es"];
 const CITY_ALIASES = {
@@ -201,7 +202,7 @@ function displayCentraLabel(value, id, language) {
 }
 
 export function isPartnerImageUrl(url) {
-  return typeof url === "string" && /^https?:\/\//i.test(url) && !NON_IMAGE_EXTENSION.test(url);
+  return typeof url === "string" && /^(?:https?:\/\/|\/(?:media|images)\/)/i.test(url) && !NON_IMAGE_EXTENSION.test(url);
 }
 
 function uniquePartnerImages(hotel) {
@@ -283,7 +284,7 @@ export function mapPartnerHotelToRiad(hotel, language, catalogs) {
     city_id: neighborhoodCatalog.cityId || cityId,
     shortDescription: resolvePartnerText(neighborhoodCatalog.shortDescTr, language),
     longDescription: resolvePartnerText(neighborhoodCatalog.longDescTr, language),
-    images: toArray(neighborhoodCatalog.images).filter(isPartnerImageUrl),
+    images: toArray(neighborhoodCatalog.images).filter(isNeighborhoodPhoto),
     isFeatured: Boolean(neighborhoodCatalog.isFeatured),
     displayOrder: neighborhoodCatalog.displayOrder ?? null,
     walkingMinutesFromJemaa: neighborhoodCatalog.walkingMinutesFromJemaa ?? null,
@@ -436,9 +437,12 @@ export function deriveNeighborhoodsFromRiads(riads = []) {
       hotelCount: 0,
     };
     current.hotelCount += 1;
-    if (riad.imageUrl && current.images.length < 5 && !current.images.includes(riad.imageUrl)) {
+    if (isNeighborhoodPhoto(riad.imageUrl) && current.images.length < 5 && !current.images.includes(riad.imageUrl)) {
       current.images.push(riad.imageUrl);
-      current.image ||= riad.imageUrl;
+      if (!current.image) {
+        current.image = riad.imageUrl;
+        current.imageProperty = riad.hotelName;
+      }
     }
     neighborhoods.set(id, current);
   });

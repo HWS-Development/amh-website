@@ -1,10 +1,5 @@
-import { useRef, useEffect } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Plane, Train, Bus, Car, Star } from "lucide-react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-gsap.registerPlugin(ScrollTrigger);
 
 const iconMap = {
   plane: Plane,
@@ -16,25 +11,6 @@ const iconMap = {
 
 const DestinationGettingHere = ({ gettingHere, sectionRef }) => {
   const { t } = useLanguage();
-  const cardsRef = useRef(null);
-
-  useEffect(() => {
-    if (!gettingHere?.length || !cardsRef.current) return;
-    const ctx = gsap.context(() => {
-      gsap.from(cardsRef.current.children, {
-        y: 40,
-        duration: 0.8,
-        stagger: 0.12,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: cardsRef.current,
-          start: "top 80%",
-          once: true,
-        },
-      });
-    }, cardsRef);
-    return () => ctx.revert();
-  }, [gettingHere]);
 
   if (!gettingHere || gettingHere.length === 0) return null;
 
@@ -60,8 +36,7 @@ const DestinationGettingHere = ({ gettingHere, sectionRef }) => {
         </div>
 
         <div
-          ref={cardsRef}
-          className="mt-12 grid gap-6 grid-cols-[repeat(auto-fit,minmax(220px,1fr))]"
+          className="amh-editorial-entry mt-12 grid gap-6 grid-cols-[repeat(auto-fit,minmax(220px,1fr))]"
         >
           {gettingHere.map((item, index) => {
             const mode = item.mode || item.title || "";

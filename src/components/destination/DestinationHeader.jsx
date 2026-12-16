@@ -1,54 +1,38 @@
-import { useRef, useEffect } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import OptimizedImage from "@/components/ui/OptimizedImage";
-import gsap from "gsap";
+import { heroPortraitMedia, homeHeroImages, responsiveSources } from '@/lib/criticalMedia';
 
-const DestinationHeader = ({ name, subtitle, heroImage }) => {
+const DestinationHeader = ({ name, subtitle, heroImage, slug }) => {
   const { t } = useLanguage();
-  const sectionRef = useRef(null);
-  const textRef = useRef(null);
-  const overlayRef = useRef(null);
-
-  useEffect(() => {
-    if (!sectionRef.current) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        overlayRef.current,
-        { opacity: 0.6 },
-        { opacity: 0.3, duration: 0.8, ease: "power2.out" }
-      );
-      gsap.from(textRef.current?.children, {
-        y: 40,
-        opacity: 0,
-        duration: 1,
-        stagger: 0.15,
-        ease: "power3.out",
-        delay: 0.2,
-      });
-    }, sectionRef);
-    return () => ctx.revert();
-  }, []);
+  const variants = homeHeroImages(slug);
+  const desktop = variants?.desktop.at(-1);
 
   return (
     <section
-      ref={sectionRef}
       className="relative h-[100svh] min-h-[600px] md:min-h-[700px] flex items-center justify-center overflow-hidden px-6 pt-24 pb-28"
     >
-      {heroImage && (
+      {desktop ? <picture data-perf-destination-hero className="contents">
+        {variants.avif?.length > 0 && <source type="image/avif" media={heroPortraitMedia} srcSet={responsiveSources(variants.avif)} sizes="100vw" />}
+        {variants.mobile.length > 0 && <source media={heroPortraitMedia} srcSet={responsiveSources(variants.mobile)} sizes="100vw" />}
+        <img src={desktop.src} srcSet={responsiveSources(variants.desktop)} sizes="100vw" width={desktop.width} height={desktop.height}
+          alt={name} className="absolute inset-0 w-full h-full object-cover" loading="eager" fetchpriority="high" />
+      </picture> : heroImage && (
         <OptimizedImage
           src={heroImage}
-          alt={`Hero image for ${name}`}
+          alt={name}
+          sizes="100vw"
+          loading="eager"
+          fetchPriority="high"
           className="absolute inset-0 w-full h-full object-cover"
         />
       )}
       <div
-        ref={overlayRef}
+        style={{ opacity: 0.3 }}
         className="absolute inset-0 bg-gradient-to-t from-brand-ink/80 via-brand-ink/40 to-brand-ink/35"
       />
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-brand-ink/40 pointer-events-none" />
 
       <div
-        ref={textRef}
         className="relative z-10 text-center max-w-4xl mx-auto flex flex-col items-center justify-center"
       >
         <span className="block font-montserrat uppercase tracking-[0.35em] text-[0.65rem] text-white/90 mb-5 drop-shadow-md">

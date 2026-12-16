@@ -1,81 +1,86 @@
-import React, { useEffect, useState } from 'react';
-        import { Navigate, Routes, Route } from 'react-router-dom';
-        import { Toaster } from '@/components/ui/toaster';
-        import HomePage from '@/pages/HomePage';
-        import RiadDetailPage from '@/pages/RiadDetailPage';
-        import DestinationPage from '@/pages/DestinationPage';
-        import ExperiencePage from '@/pages/ExperiencePage';
-        import ExperiencesIndexPage from '@/pages/ExperiencesIndexPage';
-        import AllRiadsPage from '@/pages/AllRiadsPage';
-        import AllPropertiesPage from '@/pages/AllPropertiesPage';
-        import Header from '@/components/Header';
-        import Footer from '@/components/Footer';
-        import ScrollToTop from '@/components/ScrollToTop';
-        import BackToTopButton from '@/components/BackToTopButton';
-        import FloatingBookButton from '@/components/FloatingBookButton';
-        import { QueryParamProvider } from 'use-query-params';
-        import { ReactRouter6Adapter } from 'use-query-params/adapters/react-router-6';
-        import NotFoundPage from '@/pages/NotFoundPage';
-        import DestinationsLandingPage from '@/pages/DestinationsLandingPage';
-        import MedinaQuartiersPage from '@/pages/MedinaQuartiersPage';
-        import QuartierDetailPage from '@/pages/QuartierDetailPage';
-        import AboutPage from '@/pages/AboutPage';
-        import { applySimpleBookingDestination } from '@/lib/simpleBooking';
+import React, { lazy, Suspense, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
+import { Helmet } from 'react-helmet';
+import { useToast } from '@/components/ui/use-toast';
+import Header from '@/components/Header';
+import Footer from '@/components/Footer';
+import ScrollToTop from '@/components/ScrollToTop';
+import BackToTopButton from '@/components/BackToTopButton';
+import FloatingBookButton from '@/components/FloatingBookButton';
+import NotFoundPage from '@/pages/NotFoundPage';
+import { usePublicSite } from '@/contexts/LanguageContext';
+import { BRAND, SITE_ORIGIN } from '@/seo/site';
+import { metadataFor, safeJson, socialLocale } from '@/seo/metadata';
+import { createSimpleBookingLink } from '@/lib/simpleBooking';
+import { isFacetView } from '@/seo/http';
+import { routeComponent } from '@/seo/page-modules';
 
-        const LegacyBookingRedirect = () => {
-          useEffect(() => {
-            const target = new URL(import.meta.env.VITE_SIMPLEBOOKING_BASE || 'https://www.simplebooking.it/portal/256');
-            const source = new URLSearchParams(window.location.search);
-            for (const key of ['lang', 'cur', 'in', 'out', 'guests']) {
-              const value = source.get(key);
-              if (value) target.searchParams.set(key, value);
-            }
-            applySimpleBookingDestination(target, source.get('city'));
-            window.location.replace(target.toString());
-          }, []);
-          return null;
-        };
+const ToastView = lazy(() => import('@/components/ui/toaster').then(({ Toaster }) => ({ default: Toaster })));
 
-        const AppContent = () => {
-          const [date, setDate] = useState({ from: undefined, to: undefined });
+function Notifications() {
+  const { toasts } = useToast();
+  return toasts.length ? <Suspense fallback={null}><ToastView toasts={toasts} /></Suspense> : null;
+}
 
-          return (
-            <div className="min-h-screen bg-white grain-overlay">
-              <ScrollToTop />
-              <Header date={date} onDateChange={setDate} />
-              <main className="bg-white">
-                <Routes>
-                  <Route path="/" element={<HomePage />} />
-                  <Route path="/riad/:id/:legacySlug" element={<RiadDetailPage />} />
-                  <Route path="/destinations" element={<DestinationsLandingPage />} />
-                  <Route path="/destinations/:slug" element={<DestinationPage />} />
-                  <Route path="/booking-search" element={<LegacyBookingRedirect />} />
-                  <Route path="/experiences" element={<ExperiencesIndexPage />} />
-                  <Route path="/experiences/:slug" element={<ExperiencePage />} />
-                  <Route path="/quartiers" element={<MedinaQuartiersPage />} />
-                  <Route path="/quartiers-medina" element={<Navigate to="/quartiers" replace />} />
-                  <Route path="/quartiers/:slug" element={<QuartierDetailPage />} />
-                  <Route path="/all-riads" element={<AllRiadsPage />} />
-                  <Route path="/all-properties" element={<AllPropertiesPage />} />
-                  <Route path="/about" element={<AboutPage />} />
-                  <Route path="/:propertyType/:slug" element={<RiadDetailPage />} />
-                  <Route path="*" element={<NotFoundPage />} />
-                </Routes>
-              </main>
-              <Footer />
-              <Toaster />
-              <BackToTopButton />
-              <FloatingBookButton />
-            </div>
-          );
-        }
+function SeoHead({ isBooking }) {
+  const { page, site, catalogs, currentLanguage } = usePublicSite();
+  const location = useLocation();
+  const seo = metadataFor(page, site, catalogs, currentLanguage);
+  const facets = new URLSearchParams(location.search);
+  const filtered = isFacetView(page?.group.type, facets);
+  const robots = isBooking || filtered ? 'noindex,follow' : seo.robots;
+  const indexable = robots.startsWith('index,');
+  return <Helmet defer={false} htmlAttributes={{ lang: currentLanguage }}>
+    <title>{seo.title}</title>
+    <meta name="description" content={seo.description} />
+    <meta name="robots" content={robots} />
+    {seo.url && <link rel="canonical" href={seo.url} />}
+    {indexable && Object.entries(seo.alternates || {}).map(([locale, path]) => <link key={locale} rel="alternate" hrefLang={locale} href={`${SITE_ORIGIN}${path}`} />)}
+    {seo.url && <meta property="og:url" content={seo.url} />}
+    <meta property="og:locale" content={socialLocale[currentLanguage]} />
+    {indexable && Object.keys(seo.alternates || {}).filter((locale) => locale !== currentLanguage && socialLocale[locale]).map((locale) => <meta key={locale} property="og:locale:alternate" content={socialLocale[locale]} />)}
+    <meta property="og:site_name" content={BRAND} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={seo.title} />
+    <meta property="og:description" content={seo.description} />
+    {seo.image && <meta property="og:image" content={seo.image} />}
+    {seo.image && <meta property="og:image:alt" content={seo.imageAlt} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={seo.title} />
+    <meta name="twitter:description" content={seo.description} />
+    {seo.image && <meta name="twitter:image" content={seo.image} />}
+    {indexable && seo.jsonLd && <script type="application/ld+json">{safeJson(seo.jsonLd)}</script>}
+  </Helmet>;
+}
 
-        function App() {
-          return (
-            <QueryParamProvider adapter={ReactRouter6Adapter}>
-              <AppContent />
-            </QueryParamProvider>
-          );
-        }
+function LegacyBooking() {
+  const { search } = useLocation();
+  const { t } = usePublicSite();
+  const href = createSimpleBookingLink(search);
+  useEffect(() => { window.location.replace(href); }, [href]);
+  return <div className="content-wrapper pt-32 pb-24"><h1>{t('bookNow')}</h1><a href={href}>{t('searchDates')}</a></div>;
+}
 
-        export default App;
+function PageContent({ Page, isBooking }) {
+  const { page, site } = usePublicSite();
+  site.readPageData?.(page);
+  return <><SeoHead isBooking={isBooking} /><Page key={page?.group.key || 'fallback'} /></>;
+}
+
+export default function App({ eager }) {
+  const { page, t } = usePublicSite();
+  useEffect(() => { document.getElementById('root').dataset.enhanced = 'true'; }, []);
+  const isBooking = /^\/booking-search\/?$/.test(useLocation().pathname);
+  const Page = isBooking ? LegacyBooking : routeComponent(page?.group.type, eager) || NotFoundPage;
+  return <div className="min-h-screen bg-white grain-overlay">
+    <ScrollToTop />
+    <Header />
+    <main className="bg-white">
+      <Suspense fallback={<p className="content-wrapper pt-32 min-h-[55vh]" role="status">{t('loading')}</p>}><PageContent Page={Page} isBooking={isBooking} /></Suspense>
+    </main>
+    <Footer />
+    <Notifications />
+    <BackToTopButton />
+    <FloatingBookButton />
+  </div>;
+}

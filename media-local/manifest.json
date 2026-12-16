@@ -1,0 +1,1527 @@
+{
+  "version": 1,
+  "assets": {
+    "https://fonts.gstatic.com/s/cormorantgaramond/v21/co3bmX5slCNuHLi8bLeY9MK7whWMhyjYpHtKky2F7i6C.woff2": {
+      "path": "/media/vendor-local/d04439363ec805132dc6c6e6.woff2",
+      "sha256": "d04439363ec805132dc6c6e6a925f76efe17646f9811af8e10e218ea3dba5335",
+      "bytes": 23408,
+      "mime": "font/woff2",
+      "retrievedAt": "2026-12-01T10:59:19Z"
+    },
+    "https://fonts.gstatic.com/s/cormorantgaramond/v21/co3ZmX5slCNuHLi8bLeY9MK7whWMhyjYrEtGmSqn7B6DxjY.woff2": {
+      "path": "/media/vendor-local/06bc9a8c179afaf7dd5d3b49.woff2",
+      "sha256": "06bc9a8c179afaf7dd5d3b4987ad2f4a82ca85a542c9e498b18bf32ad0257d8e",
+      "bytes": 34444,
+      "mime": "font/woff2",
+      "retrievedAt": "2026-12-01T10:59:19Z"
+    },
+    "https://fonts.gstatic.com/s/montserrat/v31/JTUQjIg1_i6t8kCHKm459WxRzS7m0dR9pBOi.woff2": {
+      "path": "/media/vendor-local/f5d7590130e41b690f54f7ef.woff2",
+      "sha256": "f5d7590130e41b690f54f7ef3fce87535ae14a5a79d45fc03f5945d6d04fc45c",
+      "bytes": 22224,
+      "mime": "font/woff2",
+      "retrievedAt": "2026-12-01T10:59:19Z"
+    },
+    "https://fonts.gstatic.com/s/montserrat/v31/JTUSjIg1_i6t8kCHKm459W1hyyTh89ZNpQ.woff2": {
+      "path": "/media/vendor-local/0b00fbd6edcc84cd5f77364b.woff2",
+      "sha256": "0b00fbd6edcc84cd5f77364bbeb06b75ed263c740061eba34511f1e2ac1a82d3",
+      "bytes": 21492,
+      "mime": "font/woff2",
+      "retrievedAt": "2026-12-01T10:59:20Z"
+    },
+    "https://fonts.gstatic.com/s/cormorantgaramond/v21/co3ZmX5slCNuHLi8bLeY9MK7whWMhyjYrEtHmSqn7B6DxjY.woff2": {
+      "path": "/media/vendor-local/3512ad3b4ddd21fa75ab4429.woff2",
+      "sha256": "3512ad3b4ddd21fa75ab44296867da1f82948350ffba678a04afbb511015cb08",
+      "bytes": 11556,
+      "mime": "font/woff2",
+      "retrievedAt": "2026-12-01T10:59:20Z"
+    },
+    "https://fonts.gstatic.com/s/cormorantgaramond/v21/co3ZmX5slCNuHLi8bLeY9MK7whWMhyjYrEtImSqn7B6D.woff2": {
+      "path": "/media/vendor-local/e6d6d1d73858aa9b66f3a353.woff2",
+      "sha256": "e6d6d1d73858aa9b66f3a3539f9dec22faab2276e61ad1d813bc04dd59c9c122",
+      "bytes": 39304,
+      "mime": "font/woff2",
+      "retrievedAt": "2026-12-01T10:59:20Z"
+    },
+    "https://fonts.gstatic.com/s/cormorantgaramond/v21/co3bmX5slCNuHLi8bLeY9MK7whWMhyjYqXtKky2F7g.woff2": {
+      "path": "/media/vendor-local/5d618c462b7a5b74f442e154.woff2",
+      "sha256": "5d618c462b7a5b74f442e1548880086af71764d9cc7d35c16ab45353da934621",
+      "bytes": 37776,
+      "mime": "font/woff2",
+      "retrievedAt": "2026-12-01T10:59:21Z"
+    },
+    "https://fonts.gstatic.com/s/montserrat/v31/JTUSjIg1_i6t8kCHKm459WZhyyTh89ZNpQ.woff2": {
+      "path": "/media/vendor-local/9e2672d100bc36a37073fb25.woff2",
+      "sha256": "9e2672d100bc36a37073fb250abfaa7394f5151bf5dda3f4d5fc281345eb391b",
+      "bytes": 10620,
+      "mime": "font/woff2",
+      "retrievedAt": "2026-12-01T10:59:21Z"
+    },
+    "https://fonts.gstatic.com/s/montserrat/v31/JTUSjIg1_i6t8kCHKm459WRhyyTh89ZNpQ.woff2": {
+      "path": "/media/vendor-local/744830a0e77dd14dd543a423.woff2",
+      "sha256": "744830a0e77dd14dd543a4230d6e3ce67ca961634074b5d536ebafc66c732301",
+      "bytes": 24072,
+      "mime": "font/woff2",
+      "retrievedAt": "2026-12-01T10:59:21Z"
+    },
+    "https://fonts.gstatic.com/s/montserrat/v31/JTUQjIg1_i6t8kCHKm459WxRyS7m0dR9pA.woff2": {
+      "path": "/media/vendor-local/86589d0b59b311712c3cbaac.woff2",
+      "sha256": "86589d0b59b311712c3cbaac0b94eb054ecda4be7b52d695588548e4754b3165",
+      "bytes": 37120,
+      "mime": "font/woff2",
+      "retrievedAt": "2026-12-01T10:59:21Z"
+    },
+    "https://fonts.gstatic.com/s/cormorantgaramond/v21/co3ZmX5slCNuHLi8bLeY9MK7whWMhyjYrEtFmSqn7B6DxjY.woff2": {
+      "path": "/media/vendor-local/919a7720ae1671f06ebdd4f6.woff2",
+      "sha256": "919a7720ae1671f06ebdd4f65bb9c2f0d619f81f805d85aec025c89139536292",
+      "bytes": 25196,
+      "mime": "font/woff2",
+      "retrievedAt": "2026-12-01T10:59:22Z"
+    },
+    "https://fonts.gstatic.com/s/montserrat/v31/JTUQjIg1_i6t8kCHKm459WxRxy7m0dR9pBOi.woff2": {
+      "path": "/media/vendor-local/30cf10b2e32e189a39ee3ae4.woff2",
+      "sha256": "30cf10b2e32e189a39ee3ae4e241ab281c5224046d673ad7f767758ce62f6eff",
+      "bytes": 72452,
+      "mime": "font/woff2",
+      "retrievedAt": "2026-12-01T10:59:22Z"
+    },
+    "https://fonts.gstatic.com/s/cormorantgaramond/v21/co3bmX5slCNuHLi8bLeY9MK7whWMhyjYp3tKky2F7i6C.woff2": {
+      "path": "/media/vendor-local/9dc38267bdee93a653200ef3.woff2",
+      "sha256": "9dc38267bdee93a653200ef3c1e8060e3f1399073432c415c683b419d3b50464",
+      "bytes": 33740,
+      "mime": "font/woff2",
+      "retrievedAt": "2026-12-01T10:59:22Z"
+    },
+    "https://fonts.gstatic.com/s/cormorantgaramond/v21/co3bmX5slCNuHLi8bLeY9MK7whWMhyjYrXtKky2F7i6C.woff2": {
+      "path": "/media/vendor-local/d81372bae1f872f1418c0b7e.woff2",
+      "sha256": "d81372bae1f872f1418c0b7eb412f8a92a156a950fda8d2383701c75d38969df",
+      "bytes": 21132,
+      "mime": "font/woff2",
+      "retrievedAt": "2026-12-01T10:59:23Z"
+    },
+    "https://fonts.gstatic.com/s/montserrat/v31/JTUSjIg1_i6t8kCHKm459WdhyyTh89ZNpQ.woff2": {
+      "path": "/media/vendor-local/920711de9ae96c18970fa4fa.woff2",
+      "sha256": "920711de9ae96c18970fa4faca73cd302b93ac5ed57ebeb6bfec2ddeff930082",
+      "bytes": 68224,
+      "mime": "font/woff2",
+      "retrievedAt": "2026-12-01T10:59:23Z"
+    },
+    "https://fonts.gstatic.com/s/montserrat/v31/JTUSjIg1_i6t8kCHKm459WlhyyTh89Y.woff2": {
+      "path": "/media/vendor-local/6438d7b8ea9c7c3992d5e2fd.woff2",
+      "sha256": "6438d7b8ea9c7c3992d5e2fd2afdb1ff948570a3ef0bedae76247b51632960ba",
+      "bytes": 35508,
+      "mime": "font/woff2",
+      "retrievedAt": "2026-12-01T10:59:23Z"
+    },
+    "https://fonts.gstatic.com/s/cormorantgaramond/v21/co3ZmX5slCNuHLi8bLeY9MK7whWMhyjYrEtMmSqn7B6DxjY.woff2": {
+      "path": "/media/vendor-local/3170a883f1968a2d1135259e.woff2",
+      "sha256": "3170a883f1968a2d1135259e40fd88508da70c20337e491f171f9405d0749053",
+      "bytes": 21264,
+      "mime": "font/woff2",
+      "retrievedAt": "2026-12-01T10:59:23Z"
+    },
+    "https://fonts.gstatic.com/s/montserrat/v31/JTUQjIg1_i6t8kCHKm459WxRxi7m0dR9pBOi.woff2": {
+      "path": "/media/vendor-local/e092b22aadd0541b776d6841.woff2",
+      "sha256": "e092b22aadd0541b776d68417eb98d2ebda13e310ea8d227f6133673a17b124e",
+      "bytes": 11472,
+      "mime": "font/woff2",
+      "retrievedAt": "2026-12-01T10:59:24Z"
+    },
+    "https://fonts.gstatic.com/s/cormorantgaramond/v21/co3bmX5slCNuHLi8bLeY9MK7whWMhyjYpntKky2F7i6C.woff2": {
+      "path": "/media/vendor-local/826f73ca737feec0eb100480.woff2",
+      "sha256": "826f73ca737feec0eb1004808629973d6b611fddc2bd2a689b5fe331f6be6427",
+      "bytes": 11264,
+      "mime": "font/woff2",
+      "retrievedAt": "2026-12-01T10:59:24Z"
+    },
+    "https://fonts.gstatic.com/s/montserrat/v31/JTUQjIg1_i6t8kCHKm459WxRxC7m0dR9pBOi.woff2": {
+      "path": "/media/vendor-local/808a01b5d7687964a502985d.woff2",
+      "sha256": "808a01b5d7687964a502985d91a0e71e27b083f47818d10d043124e43b69145c",
+      "bytes": 24412,
+      "mime": "font/woff2",
+      "retrievedAt": "2026-12-01T10:59:24Z"
+    },
+    "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,500&display=swap": {
+      "path": "/media/vendor-local/53673bd5cdd983ceb682fa74.css",
+      "sha256": "53673bd5cdd983ceb682fa74de9fa5e6d83e12ce9b39ebb381e88c91b5161911",
+      "bytes": 24796,
+      "mime": "text/css",
+      "provenance": "exact-existing-google-fonts-stylesheet"
+    },
+    "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@300;400;500;600;700&display=swap": {
+      "path": "/media/vendor-local/804d28f918eb26e4423c724a.css",
+      "sha256": "804d28f918eb26e4423c724ae185af0dd3d1ecd46e1da734d46db1b3413b9e21",
+      "bytes": 17740,
+      "mime": "text/css",
+      "provenance": "exact-existing-google-fonts-stylesheet"
+    },
+    "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@300;400;500;600;700;800&display=swap": {
+      "path": "/media/vendor-local/b73d6d1cc8e3af868ced4dfa.css",
+      "sha256": "b73d6d1cc8e3af868ced4dfa9263d51daf59ace4bbf8a333b38bc00a3ed01250",
+      "bytes": 19494,
+      "mime": "text/css",
+      "provenance": "exact-existing-google-fonts-stylesheet"
+    },
+    "https://dzuwwfttnigeisicqyto.supabase.co/storage/v1/object/sign/amhimages/rotative/Essaouira_rota1.jpg?quality=60": {
+      "path": "/media/vendor-local/e0b18b48d78dbbb9a7b0d451.webp",
+      "sha256": "e0b18b48d78dbbb9a7b0d4514cc7c7bb39251152142526830f60568e225a7fb2",
+      "bytes": 47052,
+      "mime": "image/webp",
+      "retrievedAt": "2026-12-01T10:59:29Z",
+      "width": 612,
+      "height": 406,
+      "variants": [
+        {
+          "path": "/media/vendor-local/c380553b6b8cea6547c0d7b1.webp",
+          "width": 480,
+          "height": 318,
+          "bytes": 30550
+        },
+        {
+          "path": "/media/vendor-local/e0b18b48d78dbbb9a7b0d451.webp",
+          "width": 612,
+          "height": 406,
+          "bytes": 47052
+        }
+      ],
+      "optimized": true,
+      "original": {
+        "path": "/media/vendor-local/589b58f8be1bb7e301617ca0.jpg",
+        "sha256": "589b58f8be1bb7e301617ca0796960c8cf31e10b226d6b97a6f4b0d7a9e21659",
+        "bytes": 51901,
+        "mime": "image/jpeg",
+        "archive": "media-local/originals/589b58f8be1bb7e301617ca0.jpg"
+      }
+    },
+    "https://dzuwwfttnigeisicqyto.supabase.co/storage/v1/object/sign/amhimages/rotative/Essaouira_rota1.jpg": {
+      "path": "/media/vendor-local/e0b18b48d78dbbb9a7b0d451.webp",
+      "sha256": "e0b18b48d78dbbb9a7b0d4514cc7c7bb39251152142526830f60568e225a7fb2",
+      "bytes": 47052,
+      "mime": "image/webp",
+      "retrievedAt": "2026-12-01T10:59:29Z",
+      "width": 612,
+      "height": 406,
+      "variants": [
+        {
+          "path": "/media/vendor-local/c380553b6b8cea6547c0d7b1.webp",
+          "width": 480,
+          "height": 318,
+          "bytes": 30550
+        },
+        {
+          "path": "/media/vendor-local/e0b18b48d78dbbb9a7b0d451.webp",
+          "width": 612,
+          "height": 406,
+          "bytes": 47052
+        }
+      ],
+      "optimized": true,
+      "original": {
+        "path": "/media/vendor-local/589b58f8be1bb7e301617ca0.jpg",
+        "sha256": "589b58f8be1bb7e301617ca0796960c8cf31e10b226d6b97a6f4b0d7a9e21659",
+        "bytes": 51901,
+        "mime": "image/jpeg",
+        "archive": "media-local/originals/589b58f8be1bb7e301617ca0.jpg"
+      }
+    },
+    "https://dzuwwfttnigeisicqyto.supabase.co/storage/v1/object/sign/amhimages/rotative/ouarzazatehero.jpeg": {
+      "path": "/media/vendor-local/861fe37e51e1134b0986eab8.webp",
+      "sha256": "861fe37e51e1134b0986eab87df576a15e8e05fd513b7ac66b07af9e0725943a",
+      "bytes": 123124,
+      "mime": "image/webp",
+      "retrievedAt": "2026-12-01T10:59:30Z",
+      "width": 1024,
+      "height": 512,
+      "variants": [
+        {
+          "path": "/media/vendor-local/09b0b7d43b89a13b45a0b23d.webp",
+          "width": 480,
+          "height": 240,
+          "bytes": 33920
+        },
+        {
+          "path": "/media/vendor-local/abbbe386cfb554a3a9f5dc04.webp",
+          "width": 768,
+          "height": 384,
+          "bytes": 82714
+        },
+        {
+          "path": "/media/vendor-local/861fe37e51e1134b0986eab8.webp",
+          "width": 1024,
+          "height": 512,
+          "bytes": 123124
+        }
+      ],
+      "optimized": true,
+      "original": {
+        "path": "/media/vendor-local/9e0d66216dea4880d270bf46.jpg",
+        "sha256": "9e0d66216dea4880d270bf4661372379bb6157ee58c5e5d388db6248172c299e",
+        "bytes": 89830,
+        "mime": "image/jpeg",
+        "archive": "media-local/originals/9e0d66216dea4880d270bf46.jpg"
+      }
+    },
+    "https://dzuwwfttnigeisicqyto.supabase.co/storage/v1/object/sign/amhimages/rotative/ouarzazatehero.jpeg?quality=60": {
+      "path": "/media/vendor-local/861fe37e51e1134b0986eab8.webp",
+      "sha256": "861fe37e51e1134b0986eab87df576a15e8e05fd513b7ac66b07af9e0725943a",
+      "bytes": 123124,
+      "mime": "image/webp",
+      "retrievedAt": "2026-12-01T10:59:30Z",
+      "width": 1024,
+      "height": 512,
+      "variants": [
+        {
+          "path": "/media/vendor-local/09b0b7d43b89a13b45a0b23d.webp",
+          "width": 480,
+          "height": 240,
+          "bytes": 33920
+        },
+        {
+          "path": "/media/vendor-local/abbbe386cfb554a3a9f5dc04.webp",
+          "width": 768,
+          "height": 384,
+          "bytes": 82714
+        },
+        {
+          "path": "/media/vendor-local/861fe37e51e1134b0986eab8.webp",
+          "width": 1024,
+          "height": 512,
+          "bytes": 123124
+        }
+      ],
+      "optimized": true,
+      "original": {
+        "path": "/media/vendor-local/9e0d66216dea4880d270bf46.jpg",
+        "sha256": "9e0d66216dea4880d270bf4661372379bb6157ee58c5e5d388db6248172c299e",
+        "bytes": 89830,
+        "mime": "image/jpeg",
+        "archive": "media-local/originals/9e0d66216dea4880d270bf46.jpg"
+      }
+    },
+    "https://mgh-dashboard.hospitalitywebservices.com/media/Destinations_Images/hero_1789551247928_482744a4de09.jpg?quality=60": {
+      "path": "/media/vendor-local/d66f2eba871a3bf6b87d6752.webp",
+      "sha256": "d66f2eba871a3bf6b87d6752d667f71e31e3bd93dcfb88c78e88c4a55ddf7179",
+      "bytes": 359720,
+      "mime": "image/webp",
+      "retrievedAt": "2026-12-01T10:59:40Z",
+      "width": 1800,
+      "height": 1200,
+      "variants": [
+        {
+          "path": "/media/vendor-local/6bae82bc55e9358c2453a7e0.webp",
+          "width": 480,
+          "height": 320,
+          "bytes": 36412
+        },
+        {
+          "path": "/media/vendor-local/348de174da0f9ccbe6cdb66b.webp",
+          "width": 768,
+          "height": 512,
+          "bytes": 86594
+        },
+        {
+          "path": "/media/vendor-local/f47c194930a1f19cd2637e41.webp",
+          "width": 1024,
+          "height": 683,
+          "bytes": 144798
+        },
+        {
+          "path": "/media/vendor-local/e4f32803dda85fccbcb36c2e.webp",
+          "width": 1440,
+          "height": 960,
+          "bytes": 255972
+        },
+        {
+          "path": "/media/vendor-local/d66f2eba871a3bf6b87d6752.webp",
+          "width": 1800,
+          "height": 1200,
+          "bytes": 359720
+        }
+      ],
+      "optimized": true,
+      "original": {
+        "path": "/media/vendor-local/0ded1831b2e25e51ab9d1b3f.jpg",
+        "sha256": "0ded1831b2e25e51ab9d1b3fde461f33b498bf9f16e55a6e1ee4ae7c32cab0f8",
+        "bytes": 401435,
+        "mime": "image/jpeg",
+        "archive": "media-local/originals/0ded1831b2e25e51ab9d1b3f.jpg"
+      }
+    },
+    "https://mgh-dashboard.hospitalitywebservices.com/media/Destinations_Images/hero_1789551247928_482744a4de09.jpg": {
+      "path": "/media/vendor-local/d66f2eba871a3bf6b87d6752.webp",
+      "sha256": "d66f2eba871a3bf6b87d6752d667f71e31e3bd93dcfb88c78e88c4a55ddf7179",
+      "bytes": 359720,
+      "mime": "image/webp",
+      "retrievedAt": "2026-12-01T10:59:40Z",
+      "width": 1800,
+      "height": 1200,
+      "variants": [
+        {
+          "path": "/media/vendor-local/6bae82bc55e9358c2453a7e0.webp",
+          "width": 480,
+          "height": 320,
+          "bytes": 36412
+        },
+        {
+          "path": "/media/vendor-local/348de174da0f9ccbe6cdb66b.webp",
+          "width": 768,
+          "height": 512,
+          "bytes": 86594
+        },
+        {
+          "path": "/media/vendor-local/f47c194930a1f19cd2637e41.webp",
+          "width": 1024,
+          "height": 683,
+          "bytes": 144798
+        },
+        {
+          "path": "/media/vendor-local/e4f32803dda85fccbcb36c2e.webp",
+          "width": 1440,
+          "height": 960,
+          "bytes": 255972
+        },
+        {
+          "path": "/media/vendor-local/d66f2eba871a3bf6b87d6752.webp",
+          "width": 1800,
+          "height": 1200,
+          "bytes": 359720
+        }
+      ],
+      "optimized": true,
+      "original": {
+        "path": "/media/vendor-local/0ded1831b2e25e51ab9d1b3f.jpg",
+        "sha256": "0ded1831b2e25e51ab9d1b3fde461f33b498bf9f16e55a6e1ee4ae7c32cab0f8",
+        "bytes": 401435,
+        "mime": "image/jpeg",
+        "archive": "media-local/originals/0ded1831b2e25e51ab9d1b3f.jpg"
+      }
+    },
+    "https://dzuwwfttnigeisicqyto.supabase.co/storage/v1/object/sign/ExperiencesMarrakech/koutoubia.jpg": {
+      "path": "/media/vendor-local/725db8f860936aad5928ae4f.webp",
+      "sha256": "725db8f860936aad5928ae4f18246a36a0fb67755ffd1513d28f90e56478a504",
+      "bytes": 241516,
+      "mime": "image/webp",
+      "retrievedAt": "2026-12-01T10:59:42Z",
+      "width": 1920,
+      "height": 1080,
+      "variants": [
+        {
+          "path": "/media/vendor-local/735545dd35a8d90481310054.webp",
+          "width": 480,
+          "height": 270,
+          "bytes": 22744
+        },
+        {
+          "path": "/media/vendor-local/3dcc580a028621569aa9612a.webp",
+          "width": 768,
+          "height": 432,
+          "bytes": 50732
+        },
+        {
+          "path": "/media/vendor-local/52492c032f90ba5a5a302c99.webp",
+          "width": 1024,
+          "height": 576,
+          "bytes": 82824
+        },
+        {
+          "path": "/media/vendor-local/79cad8d22bde3c399b562a00.webp",
+          "width": 1440,
+          "height": 810,
+          "bytes": 148386
+        },
+        {
+          "path": "/media/vendor-local/725db8f860936aad5928ae4f.webp",
+          "width": 1920,
+          "height": 1080,
+          "bytes": 241516
+        }
+      ],
+      "optimized": true,
+      "original": {
+        "path": "/media/vendor-local/b26f4e272f5b529c26b4e9d4.jpg",
+        "sha256": "b26f4e272f5b529c26b4e9d4578eaa0b5f192a85d1e47d415e97119dd95c28d7",
+        "bytes": 20753934,
+        "mime": "image/jpeg",
+        "archive": "media-local/originals/b26f4e272f5b529c26b4e9d4.jpg"
+      }
+    },
+    "https://mgh-dashboard.hospitalitywebservices.com/media/Destinations_Images/hero_1790852498268_57554314a626.jpg": {
+      "path": "/media/vendor-local/f276a56bf5a10392eaef0f86.webp",
+      "sha256": "f276a56bf5a10392eaef0f86129dceea71844a5f34cfec14622b2ddb41e1d6ee",
+      "bytes": 389780,
+      "mime": "image/webp",
+      "retrievedAt": "2026-12-01T10:59:43Z",
+      "width": 1920,
+      "height": 1279,
+      "variants": [
+        {
+          "path": "/media/vendor-local/23a4d53fc8a6fce28a23dc99.webp",
+          "width": 480,
+          "height": 320,
+          "bytes": 38004
+        },
+        {
+          "path": "/media/vendor-local/d9bc1364814c64266225e528.webp",
+          "width": 768,
+          "height": 512,
+          "bytes": 94492
+        },
+        {
+          "path": "/media/vendor-local/e0cb0a76591b0fe3f3e7b61f.webp",
+          "width": 1024,
+          "height": 682,
+          "bytes": 160632
+        },
+        {
+          "path": "/media/vendor-local/991f05ec0a0a861e14b7f446.webp",
+          "width": 1440,
+          "height": 959,
+          "bytes": 269208
+        },
+        {
+          "path": "/media/vendor-local/f276a56bf5a10392eaef0f86.webp",
+          "width": 1920,
+          "height": 1279,
+          "bytes": 389780
+        }
+      ],
+      "optimized": true,
+      "original": {
+        "path": "/media/vendor-local/5d32d3cce529d300fe8691e3.jpg",
+        "sha256": "5d32d3cce529d300fe8691e364893bed182edfff9e3cc0b87683031951822489",
+        "bytes": 1398169,
+        "mime": "image/jpeg",
+        "archive": "media-local/originals/5d32d3cce529d300fe8691e3.jpg"
+      }
+    },
+    "https://mgh-dashboard.hospitalitywebservices.com/media/Destinations_Images/hero_1790852498268_57554314a626.jpg?quality=60": {
+      "path": "/media/vendor-local/f276a56bf5a10392eaef0f86.webp",
+      "sha256": "f276a56bf5a10392eaef0f86129dceea71844a5f34cfec14622b2ddb41e1d6ee",
+      "bytes": 389780,
+      "mime": "image/webp",
+      "retrievedAt": "2026-12-01T10:59:44Z",
+      "width": 1920,
+      "height": 1279,
+      "variants": [
+        {
+          "path": "/media/vendor-local/23a4d53fc8a6fce28a23dc99.webp",
+          "width": 480,
+          "height": 320,
+          "bytes": 38004
+        },
+        {
+          "path": "/media/vendor-local/d9bc1364814c64266225e528.webp",
+          "width": 768,
+          "height": 512,
+          "bytes": 94492
+        },
+        {
+          "path": "/media/vendor-local/e0cb0a76591b0fe3f3e7b61f.webp",
+          "width": 1024,
+          "height": 682,
+          "bytes": 160632
+        },
+        {
+          "path": "/media/vendor-local/991f05ec0a0a861e14b7f446.webp",
+          "width": 1440,
+          "height": 959,
+          "bytes": 269208
+        },
+        {
+          "path": "/media/vendor-local/f276a56bf5a10392eaef0f86.webp",
+          "width": 1920,
+          "height": 1279,
+          "bytes": 389780
+        }
+      ],
+      "optimized": true,
+      "original": {
+        "path": "/media/vendor-local/5d32d3cce529d300fe8691e3.jpg",
+        "sha256": "5d32d3cce529d300fe8691e364893bed182edfff9e3cc0b87683031951822489",
+        "bytes": 1398169,
+        "mime": "image/jpeg",
+        "archive": "media-local/originals/5d32d3cce529d300fe8691e3.jpg"
+      }
+    },
+    "https://dzuwwfttnigeisicqyto.supabase.co/storage/v1/object/sign/ExperiencesMarrakech/koutoubia.jpg?quality=60": {
+      "path": "/media/vendor-local/725db8f860936aad5928ae4f.webp",
+      "sha256": "725db8f860936aad5928ae4f18246a36a0fb67755ffd1513d28f90e56478a504",
+      "bytes": 241516,
+      "mime": "image/webp",
+      "retrievedAt": "2026-12-01T10:59:46Z",
+      "width": 1920,
+      "height": 1080,
+      "variants": [
+        {
+          "path": "/media/vendor-local/735545dd35a8d90481310054.webp",
+          "width": 480,
+          "height": 270,
+          "bytes": 22744
+        },
+        {
+          "path": "/media/vendor-local/3dcc580a028621569aa9612a.webp",
+          "width": 768,
+          "height": 432,
+          "bytes": 50732
+        },
+        {
+          "path": "/media/vendor-local/52492c032f90ba5a5a302c99.webp",
+          "width": 1024,
+          "height": 576,
+          "bytes": 82824
+        },
+        {
+          "path": "/media/vendor-local/79cad8d22bde3c399b562a00.webp",
+          "width": 1440,
+          "height": 810,
+          "bytes": 148386
+        },
+        {
+          "path": "/media/vendor-local/725db8f860936aad5928ae4f.webp",
+          "width": 1920,
+          "height": 1080,
+          "bytes": 241516
+        }
+      ],
+      "optimized": true,
+      "original": {
+        "path": "/media/vendor-local/b26f4e272f5b529c26b4e9d4.jpg",
+        "sha256": "b26f4e272f5b529c26b4e9d4578eaa0b5f192a85d1e47d415e97119dd95c28d7",
+        "bytes": 20753934,
+        "mime": "image/jpeg",
+        "archive": "media-local/originals/b26f4e272f5b529c26b4e9d4.jpg"
+      }
+    },
+    "https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=800": {
+      "path": "/media/vendor-local/dabbb61ac0b4aecbfa132ff5.webp",
+      "sha256": "dabbb61ac0b4aecbfa132ff596d4b74fcd0ef26eb2d9069ef0e587257b6226bf",
+      "bytes": 101550,
+      "mime": "image/webp",
+      "retrievedAt": "2026-12-01T11:07:30Z",
+      "width": 800,
+      "height": 533,
+      "variants": [
+        {
+          "path": "/media/vendor-local/ff0c967ebc6cad172201bdf2.webp",
+          "width": 480,
+          "height": 320,
+          "bytes": 40390
+        },
+        {
+          "path": "/media/vendor-local/4c007dd2afa45d86a4342165.webp",
+          "width": 768,
+          "height": 512,
+          "bytes": 91142
+        },
+        {
+          "path": "/media/vendor-local/dabbb61ac0b4aecbfa132ff5.webp",
+          "width": 800,
+          "height": 533,
+          "bytes": 101550
+        }
+      ],
+      "optimized": true,
+      "original": {
+        "path": "/media/vendor-local/841d47ae6b5dcad892f53cbd.jpg",
+        "sha256": "841d47ae6b5dcad892f53cbd9275766da02ef3851e61afb8746852d088200953",
+        "bytes": 133193,
+        "mime": "image/jpeg",
+        "archive": "media-local/originals/841d47ae6b5dcad892f53cbd.jpg"
+      }
+    },
+    "https://mgh-dashboard.hospitalitywebservices.com/media/Destinations_Images/gallery_1789551249488_6d8cf96bb0e6.jpg": {
+      "path": "/media/vendor-local/01279a088e48cc1a88e0cf52.webp",
+      "sha256": "01279a088e48cc1a88e0cf52b683c88b2b4ba20bf5c09845245b2007580c14ba",
+      "bytes": 639248,
+      "mime": "image/webp",
+      "retrievedAt": "2026-12-01T11:07:34Z",
+      "width": 1800,
+      "height": 1800,
+      "variants": [
+        {
+          "path": "/media/vendor-local/2d0f52ecfaf02399124841e7.webp",
+          "width": 480,
+          "height": 480,
+          "bytes": 54494
+        },
+        {
+          "path": "/media/vendor-local/7f5e554d26675eb709e61377.webp",
+          "width": 768,
+          "height": 768,
+          "bytes": 128340
+        },
+        {
+          "path": "/media/vendor-local/13465007ec3743a7bf5dff33.webp",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 221772
+        },
+        {
+          "path": "/media/vendor-local/64c8e550afce8e6bd49da63a.webp",
+          "width": 1440,
+          "height": 1440,
+          "bytes": 421560
+        },
+        {
+          "path": "/media/vendor-local/01279a088e48cc1a88e0cf52.webp",
+          "width": 1800,
+          "height": 1800,
+          "bytes": 639248
+        }
+      ],
+      "optimized": true,
+      "original": {
+        "path": "/media/vendor-local/c2abbbc9d4afc877912aa432.jpg",
+        "sha256": "c2abbbc9d4afc877912aa4326db4667b855b074a7f527282be78357b7387d4c5",
+        "bytes": 684745,
+        "mime": "image/jpeg",
+        "archive": "media-local/originals/c2abbbc9d4afc877912aa432.jpg"
+      }
+    },
+    "https://mgh-dashboard.hospitalitywebservices.com/media/Destinations_Images/gallery_1790852622119_5750f18b61a0.jpg": {
+      "path": "/media/vendor-local/c2be298996584523a3c5aba6.webp",
+      "sha256": "c2be298996584523a3c5aba6272c763dcc17f59dbd2df221429d22411f711cb7",
+      "bytes": 818304,
+      "mime": "image/webp",
+      "retrievedAt": "2026-12-01T11:07:34Z",
+      "width": 1800,
+      "height": 3200,
+      "variants": [
+        {
+          "path": "/media/vendor-local/78b2ab493b6f1cf40fef8782.webp",
+          "width": 480,
+          "height": 853,
+          "bytes": 128516
+        },
+        {
+          "path": "/media/vendor-local/355473fbc3aa8d94e25b1a03.webp",
+          "width": 768,
+          "height": 1365,
+          "bytes": 272890
+        },
+        {
+          "path": "/media/vendor-local/cfa153632ab7e678a9891dd5.webp",
+          "width": 1024,
+          "height": 1820,
+          "bytes": 397206
+        },
+        {
+          "path": "/media/vendor-local/9f5834b29e4d1d418559fe62.webp",
+          "width": 1440,
+          "height": 2560,
+          "bytes": 627246
+        },
+        {
+          "path": "/media/vendor-local/c2be298996584523a3c5aba6.webp",
+          "width": 1800,
+          "height": 3200,
+          "bytes": 818304
+        }
+      ],
+      "optimized": true,
+      "original": {
+        "path": "/media/vendor-local/eca2cc855d96e56f4d13af65.jpg",
+        "sha256": "eca2cc855d96e56f4d13af659d1f8fc55bb3128f33eb2f59c250d9a0164f3a55",
+        "bytes": 1056340,
+        "mime": "image/jpeg",
+        "archive": "media-local/originals/eca2cc855d96e56f4d13af65.jpg"
+      }
+    },
+    "https://images.unsplash.com/photo-1546530967-21531b891dd4?w=800": {
+      "path": "/media/vendor-local/862838bf666221238c80be57.webp",
+      "sha256": "862838bf666221238c80be57244327dd9c73ddc0b787fc69bf4e9ce51c894377",
+      "bytes": 68788,
+      "mime": "image/webp",
+      "retrievedAt": "2026-12-01T11:07:35Z",
+      "width": 800,
+      "height": 533,
+      "variants": [
+        {
+          "path": "/media/vendor-local/138b45e5040554beff19b513.webp",
+          "width": 480,
+          "height": 320,
+          "bytes": 30122
+        },
+        {
+          "path": "/media/vendor-local/9adf480e9dec69106eb62709.webp",
+          "width": 768,
+          "height": 512,
+          "bytes": 62332
+        },
+        {
+          "path": "/media/vendor-local/862838bf666221238c80be57.webp",
+          "width": 800,
+          "height": 533,
+          "bytes": 68788
+        }
+      ],
+      "optimized": true,
+      "original": {
+        "path": "/media/vendor-local/4cbbf759d86bed0b4c45a0f4.jpg",
+        "sha256": "4cbbf759d86bed0b4c45a0f4d6787ed0628b3c16fc09dfbbdf1f8c8f6c4fd2ef",
+        "bytes": 107376,
+        "mime": "image/jpeg",
+        "archive": "media-local/originals/4cbbf759d86bed0b4c45a0f4.jpg"
+      }
+    },
+    "https://upload.wikimedia.org/wikipedia/commons/8/83/A%C3%AFt_Benhaddou%2C_a_Kasbah.JPG": {
+      "path": "/media/vendor-local/8192356ecc14d8477344b789.webp",
+      "sha256": "8192356ecc14d8477344b789d8de9e06423a039336954e5c8a117d480e4625f5",
+      "bytes": 385038,
+      "mime": "image/webp",
+      "retrievedAt": "2026-12-01T11:07:38Z",
+      "width": 1200,
+      "height": 1600,
+      "variants": [
+        {
+          "path": "/media/vendor-local/3c09fc2ce94d738556f2e970.webp",
+          "width": 480,
+          "height": 640,
+          "bytes": 74396
+        },
+        {
+          "path": "/media/vendor-local/5d6b08fab0b3e6e2dbbc1b1f.webp",
+          "width": 768,
+          "height": 1024,
+          "bytes": 178702
+        },
+        {
+          "path": "/media/vendor-local/f452d6e0277ac98513e96af5.webp",
+          "width": 1024,
+          "height": 1365,
+          "bytes": 295104
+        },
+        {
+          "path": "/media/vendor-local/8192356ecc14d8477344b789.webp",
+          "width": 1200,
+          "height": 1600,
+          "bytes": 385038
+        }
+      ],
+      "optimized": true,
+      "original": {
+        "path": "/media/vendor-local/6498d637a2198c869cfa5dd6.jpg",
+        "sha256": "6498d637a2198c869cfa5dd67cb9eb2d896a2ae947c624fe69a0f682c2947ff1",
+        "bytes": 758741,
+        "mime": "image/jpeg",
+        "archive": "media-local/originals/6498d637a2198c869cfa5dd6.jpg"
+      }
+    },
+    "https://mgh-dashboard.hospitalitywebservices.com/media/Destinations_Images/gallery_1789551248656_444e428b6e71.jpg": {
+      "path": "/media/vendor-local/a6c80ff9f943075161315931.webp",
+      "sha256": "a6c80ff9f94307516131593132a0b0a5559abc9068b6ed2efd46fe017fe046aa",
+      "bytes": 946448,
+      "mime": "image/webp",
+      "retrievedAt": "2026-12-01T11:07:39Z",
+      "width": 1800,
+      "height": 2700,
+      "variants": [
+        {
+          "path": "/media/vendor-local/250bb95f6b6af18b757085aa.webp",
+          "width": 480,
+          "height": 720,
+          "bytes": 92630
+        },
+        {
+          "path": "/media/vendor-local/9721dd51617e86acfaea7ae4.webp",
+          "width": 768,
+          "height": 1152,
+          "bytes": 209674
+        },
+        {
+          "path": "/media/vendor-local/daa2ef533dba91462b024f22.webp",
+          "width": 1024,
+          "height": 1536,
+          "bytes": 360074
+        },
+        {
+          "path": "/media/vendor-local/6440d0207f238da673caffa0.webp",
+          "width": 1440,
+          "height": 2160,
+          "bytes": 664126
+        },
+        {
+          "path": "/media/vendor-local/a6c80ff9f943075161315931.webp",
+          "width": 1800,
+          "height": 2700,
+          "bytes": 946448
+        }
+      ],
+      "optimized": true,
+      "original": {
+        "path": "/media/vendor-local/96a40eddb3acde340738e164.jpg",
+        "sha256": "96a40eddb3acde340738e1647f09c9787c19b751434a293184adaf0d8dca9fb1",
+        "bytes": 1023612,
+        "mime": "image/jpeg",
+        "archive": "media-local/originals/96a40eddb3acde340738e164.jpg"
+      }
+    },
+    "https://mgh-dashboard.hospitalitywebservices.com/media/ExperiencesImages/gallery_ourika_pottery_20260804.jpg": {
+      "path": "/media/vendor-local/cfbadf1adaa97602ac053717.webp",
+      "sha256": "cfbadf1adaa97602ac05371712ab8e202e1542d995f6d4489cfbaaa72be9b45d",
+      "bytes": 349528,
+      "mime": "image/webp",
+      "retrievedAt": "2026-12-01T11:07:43Z",
+      "width": 1600,
+      "height": 1059,
+      "variants": [
+        {
+          "path": "/media/vendor-local/50a077ea363f368c220149a1.webp",
+          "width": 480,
+          "height": 318,
+          "bytes": 49476
+        },
+        {
+          "path": "/media/vendor-local/68699d41c8dc985b21dfa1de.webp",
+          "width": 768,
+          "height": 508,
+          "bytes": 111528
+        },
+        {
+          "path": "/media/vendor-local/ca352a54c8e76634812d8990.webp",
+          "width": 1024,
+          "height": 678,
+          "bytes": 178592
+        },
+        {
+          "path": "/media/vendor-local/a227eaf2e24741a63a91e1ae.webp",
+          "width": 1440,
+          "height": 953,
+          "bytes": 291290
+        },
+        {
+          "path": "/media/vendor-local/cfbadf1adaa97602ac053717.webp",
+          "width": 1600,
+          "height": 1059,
+          "bytes": 349528
+        }
+      ],
+      "optimized": true,
+      "original": {
+        "path": "/media/vendor-local/e9f77394ab43ac1381742fea.jpg",
+        "sha256": "e9f77394ab43ac1381742fea1f6f19204220acba7fa6433ad890b055f7730471",
+        "bytes": 662167,
+        "mime": "image/jpeg",
+        "archive": "media-local/originals/e9f77394ab43ac1381742fea.jpg"
+      }
+    },
+    "https://mgh-dashboard.hospitalitywebservices.com/media/Destinations_Images/gallery_1790852616545_a3f25bba63dc.jpg": {
+      "path": "/media/vendor-local/de509946c156a06978af5a64.webp",
+      "sha256": "de509946c156a06978af5a640127ae76bffc4b20c896252b71fccff853385903",
+      "bytes": 1066018,
+      "mime": "image/webp",
+      "retrievedAt": "2026-12-01T11:07:47Z",
+      "width": 1920,
+      "height": 3414,
+      "variants": [
+        {
+          "path": "/media/vendor-local/b45d64cfc3531e7727546f4a.webp",
+          "width": 480,
+          "height": 853,
+          "bytes": 128212
+        },
+        {
+          "path": "/media/vendor-local/3f94b4de9b64030f72cfcce5.webp",
+          "width": 768,
+          "height": 1366,
+          "bytes": 279086
+        },
+        {
+          "path": "/media/vendor-local/c551334289d3a33c53015ea0.webp",
+          "width": 1024,
+          "height": 1821,
+          "bytes": 431544
+        },
+        {
+          "path": "/media/vendor-local/634407917e607e91a0e34115.webp",
+          "width": 1440,
+          "height": 2560,
+          "bytes": 705336
+        },
+        {
+          "path": "/media/vendor-local/de509946c156a06978af5a64.webp",
+          "width": 1920,
+          "height": 3414,
+          "bytes": 1066018
+        }
+      ],
+      "optimized": true,
+      "original": {
+        "path": "/media/vendor-local/eabb6e198d919eeea24cff39.jpg",
+        "sha256": "eabb6e198d919eeea24cff394a35d84cc3ffc4c1afbcc1bc51f5f2f74bfe64fb",
+        "bytes": 1388450,
+        "mime": "image/jpeg",
+        "archive": "media-local/originals/eabb6e198d919eeea24cff39.jpg"
+      }
+    },
+    "https://commons.wikimedia.org/wiki/Special:Redirect/file/Moulay_El_Yazid_Mosque_in_Marrakech.jpg?width=800": {
+      "path": "/media/vendor-local/2b0c28f601a927404f41aab6.webp",
+      "sha256": "2b0c28f601a927404f41aab6ce88eae77c5d35e858ed7e6e7de772763bb74d9f",
+      "bytes": 209990,
+      "mime": "image/webp",
+      "retrievedAt": "2026-12-01T11:07:50Z",
+      "width": 960,
+      "height": 1280,
+      "variants": [
+        {
+          "path": "/media/vendor-local/8774c34b09589b6e3efd1422.webp",
+          "width": 480,
+          "height": 640,
+          "bytes": 54772
+        },
+        {
+          "path": "/media/vendor-local/044c3515c40ca2feb7aba380.webp",
+          "width": 768,
+          "height": 1024,
+          "bytes": 133682
+        },
+        {
+          "path": "/media/vendor-local/2b0c28f601a927404f41aab6.webp",
+          "width": 960,
+          "height": 1280,
+          "bytes": 209990
+        }
+      ],
+      "optimized": true,
+      "original": {
+        "path": "/media/vendor-local/b6f51ede86a52429adcba1ab.jpg",
+        "sha256": "b6f51ede86a52429adcba1ab9eb021d18f5b69f176b40c3601e5c663a6fc4e96",
+        "bytes": 290665,
+        "mime": "image/jpeg",
+        "archive": "media-local/originals/b6f51ede86a52429adcba1ab.jpg"
+      }
+    },
+    "https://commons.wikimedia.org/wiki/Special:Redirect/file/Morocco_-_Essaouira_Part_2_(31679848385).jpg?width=800": {
+      "path": "/media/vendor-local/a68074b43828c8c509a69d38.webp",
+      "sha256": "a68074b43828c8c509a69d38e244e432ddd5bb96af5332e71eadc5f80121a23b",
+      "bytes": 103668,
+      "mime": "image/webp",
+      "retrievedAt": "2026-12-01T11:07:53Z",
+      "width": 960,
+      "height": 502,
+      "variants": [
+        {
+          "path": "/media/vendor-local/4eb037c65ceae56e4e6e0aef.webp",
+          "width": 480,
+          "height": 251,
+          "bytes": 26018
+        },
+        {
+          "path": "/media/vendor-local/d3d1f7cd19eff1708ad7d9ec.webp",
+          "width": 768,
+          "height": 402,
+          "bytes": 66080
+        },
+        {
+          "path": "/media/vendor-local/a68074b43828c8c509a69d38.webp",
+          "width": 960,
+          "height": 502,
+          "bytes": 103668
+        }
+      ],
+      "optimized": true,
+      "original": {
+        "path": "/media/vendor-local/4ebaa87dfb069e7e653427ea.jpg",
+        "sha256": "4ebaa87dfb069e7e653427eabd5e0fe6108e9a1a52edce077e04b482aa532acf",
+        "bytes": 135095,
+        "mime": "image/jpeg",
+        "archive": "media-local/originals/4ebaa87dfb069e7e653427ea.jpg"
+      }
+    },
+    "https://mgh-dashboard.hospitalitywebservices.com/media/ExperiencesImages/gallery_ourika_river_20260804.jpg": {
+      "path": "/media/vendor-local/4a32ce21232306d926575ab6.webp",
+      "sha256": "4a32ce21232306d926575ab61d8bf9156c5b2b258dce7e1a7e09d0748b602e5c",
+      "bytes": 384462,
+      "mime": "image/webp",
+      "retrievedAt": "2026-12-01T11:07:55Z",
+      "width": 1600,
+      "height": 1067,
+      "variants": [
+        {
+          "path": "/media/vendor-local/8ba94e999ec4285c0fcde84b.webp",
+          "width": 480,
+          "height": 320,
+          "bytes": 50150
+        },
+        {
+          "path": "/media/vendor-local/6b328b6b32f260239e23e399.webp",
+          "width": 768,
+          "height": 512,
+          "bytes": 117800
+        },
+        {
+          "path": "/media/vendor-local/fa7e0de13ce2fad86ca7e588.webp",
+          "width": 1024,
+          "height": 683,
+          "bytes": 193578
+        },
+        {
+          "path": "/media/vendor-local/f70141dbf3b5c64bb6723d60.webp",
+          "width": 1440,
+          "height": 960,
+          "bytes": 314854
+        },
+        {
+          "path": "/media/vendor-local/4a32ce21232306d926575ab6.webp",
+          "width": 1600,
+          "height": 1067,
+          "bytes": 384462
+        }
+      ],
+      "optimized": true,
+      "original": {
+        "path": "/media/vendor-local/a4bfdd755683b17887398a38.jpg",
+        "sha256": "a4bfdd755683b17887398a385b04dd8345eb795f3b6293790087a95421fb31f7",
+        "bytes": 702858,
+        "mime": "image/jpeg",
+        "archive": "media-local/originals/a4bfdd755683b17887398a38.jpg"
+      }
+    },
+    "https://upload.wikimedia.org/wikipedia/commons/3/3f/Ksar_Ait_Benhaddou_DSC_0078_%2840858312145%29.jpg": {
+      "path": "/media/vendor-local/9893f69d434f1dd106abe5e7.webp",
+      "sha256": "9893f69d434f1dd106abe5e75cc5ac6aef4d6b87a229fe2b3aba2b7536aad03b",
+      "bytes": 157062,
+      "mime": "image/webp",
+      "retrievedAt": "2026-12-01T11:07:56Z",
+      "width": 1616,
+      "height": 934,
+      "variants": [
+        {
+          "path": "/media/vendor-local/4e56765cc8bc76c9b0ca0e6f.webp",
+          "width": 480,
+          "height": 277,
+          "bytes": 18852
+        },
+        {
+          "path": "/media/vendor-local/b722173730db950a50b26c29.webp",
+          "width": 768,
+          "height": 444,
+          "bytes": 42626
+        },
+        {
+          "path": "/media/vendor-local/aae32aa2b34def0ecc212953.webp",
+          "width": 1024,
+          "height": 592,
+          "bytes": 70690
+        },
+        {
+          "path": "/media/vendor-local/5a18127676414be211976466.webp",
+          "width": 1440,
+          "height": 832,
+          "bytes": 126446
+        },
+        {
+          "path": "/media/vendor-local/9893f69d434f1dd106abe5e7.webp",
+          "width": 1616,
+          "height": 934,
+          "bytes": 157062
+        }
+      ],
+      "optimized": true,
+      "original": {
+        "path": "/media/vendor-local/c17088eb337114353f520164.jpg",
+        "sha256": "c17088eb337114353f520164f15b261b2381d7046120514a48d39450a85b80ba",
+        "bytes": 535274,
+        "mime": "image/jpeg",
+        "archive": "media-local/originals/c17088eb337114353f520164.jpg"
+      }
+    },
+    "https://dzuwwfttnigeisicqyto.supabase.co/storage/v1/object/sign/amhimages/destinationwhattodo/what.jardinsmajorelle.JPG": {
+      "path": "/media/vendor-local/2993d366ac0f7fe6b74ab862.webp",
+      "sha256": "2993d366ac0f7fe6b74ab862fc20e1204ef46faffe7b6b355fffb3574a7cf7d3",
+      "bytes": 390206,
+      "mime": "image/webp",
+      "retrievedAt": "2026-12-01T11:07:58Z",
+      "width": 1920,
+      "height": 1281,
+      "variants": [
+        {
+          "path": "/media/vendor-local/7533cf6d383933a6f2f1b06c.webp",
+          "width": 480,
+          "height": 320,
+          "bytes": 47250
+        },
+        {
+          "path": "/media/vendor-local/0caad6637bb91cc3a9942a3f.webp",
+          "width": 768,
+          "height": 512,
+          "bytes": 102994
+        },
+        {
+          "path": "/media/vendor-local/80529a214dbf9e4e7dd5ac2d.webp",
+          "width": 1024,
+          "height": 683,
+          "bytes": 160948
+        },
+        {
+          "path": "/media/vendor-local/5c4a6a77efc7c3a4f38baae5.webp",
+          "width": 1440,
+          "height": 960,
+          "bytes": 261434
+        },
+        {
+          "path": "/media/vendor-local/2993d366ac0f7fe6b74ab862.webp",
+          "width": 1920,
+          "height": 1281,
+          "bytes": 390206
+        }
+      ],
+      "optimized": true,
+      "original": {
+        "path": "/media/vendor-local/f1e2000c4ceddb8e2366450f.jpg",
+        "sha256": "f1e2000c4ceddb8e2366450fc32a437919f5655e2077e0352226de043fe53d82",
+        "bytes": 26067137,
+        "mime": "image/jpeg",
+        "archive": "media-local/originals/f1e2000c4ceddb8e2366450f.jpg"
+      }
+    },
+    "https://mgh-dashboard.hospitalitywebservices.com/media/ExperiencesImages/hero_ourika_valley_20260804.jpg": {
+      "path": "/media/vendor-local/4f1d81e7e962845e2e7cd129.webp",
+      "sha256": "4f1d81e7e962845e2e7cd129f53447444d003821fd156295cddadcc66d285a5f",
+      "bytes": 464350,
+      "mime": "image/webp",
+      "retrievedAt": "2026-12-01T11:08:02Z",
+      "width": 1600,
+      "height": 1200,
+      "variants": [
+        {
+          "path": "/media/vendor-local/20777add752520725ca5111a.webp",
+          "width": 480,
+          "height": 360,
+          "bytes": 49366
+        },
+        {
+          "path": "/media/vendor-local/3fc22154e171965cbd1f3f9f.webp",
+          "width": 768,
+          "height": 576,
+          "bytes": 120558
+        },
+        {
+          "path": "/media/vendor-local/a3566f01906a202b0d5dd7d7.webp",
+          "width": 1024,
+          "height": 768,
+          "bytes": 208144
+        },
+        {
+          "path": "/media/vendor-local/f43dc0824d55bb21f878ba67.webp",
+          "width": 1440,
+          "height": 1080,
+          "bytes": 377170
+        },
+        {
+          "path": "/media/vendor-local/4f1d81e7e962845e2e7cd129.webp",
+          "width": 1600,
+          "height": 1200,
+          "bytes": 464350
+        }
+      ],
+      "optimized": true,
+      "original": {
+        "path": "/media/vendor-local/d926edb0932aca40da5a763e.jpg",
+        "sha256": "d926edb0932aca40da5a763e9034ccfd1fd3cff65237be720750c8b5d2429bbc",
+        "bytes": 820572,
+        "mime": "image/jpeg",
+        "archive": "media-local/originals/d926edb0932aca40da5a763e.jpg"
+      }
+    },
+    "https://mgh-dashboard.hospitalitywebservices.com/media/Destinations_Images/gallery_1790852619204_eeb814d6ed50.jpg": {
+      "path": "/media/vendor-local/626be4013b8ae882f875f869.webp",
+      "sha256": "626be4013b8ae882f875f869c4e53a642252b3b61626a1ffc2e2fe9b467b55d1",
+      "bytes": 312740,
+      "mime": "image/webp",
+      "retrievedAt": "2026-12-01T11:08:02Z",
+      "width": 1920,
+      "height": 1286,
+      "variants": [
+        {
+          "path": "/media/vendor-local/b324017e457e12a14617d140.webp",
+          "width": 480,
+          "height": 321,
+          "bytes": 28992
+        },
+        {
+          "path": "/media/vendor-local/ff66dbf05ea7ce75d1ee62f7.webp",
+          "width": 768,
+          "height": 514,
+          "bytes": 67658
+        },
+        {
+          "path": "/media/vendor-local/00bd65df68d5ff0e7c4098b8.webp",
+          "width": 1024,
+          "height": 686,
+          "bytes": 113284
+        },
+        {
+          "path": "/media/vendor-local/38068f278c6537c2714c461d.webp",
+          "width": 1440,
+          "height": 964,
+          "bytes": 200124
+        },
+        {
+          "path": "/media/vendor-local/626be4013b8ae882f875f869.webp",
+          "width": 1920,
+          "height": 1286,
+          "bytes": 312740
+        }
+      ],
+      "optimized": true,
+      "original": {
+        "path": "/media/vendor-local/9483a72bd814925092b72eaa.jpg",
+        "sha256": "9483a72bd814925092b72eaa97c65317faba5c9b32061d8e6d6add83cdf26b2d",
+        "bytes": 451582,
+        "mime": "image/jpeg",
+        "archive": "media-local/originals/9483a72bd814925092b72eaa.jpg"
+      }
+    },
+    "https://dzuwwfttnigeisicqyto.supabase.co/storage/v1/object/sign/amhimages/destinationwhattodo/what.djemaelfna.jpg": {
+      "path": "/media/vendor-local/7972848b408fa38cf8b5df72.webp",
+      "sha256": "7972848b408fa38cf8b5df7268e13d461b1f1853d33a777d92812fc2d2b6eee6",
+      "bytes": 684980,
+      "mime": "image/webp",
+      "retrievedAt": "2026-12-01T11:08:09Z",
+      "width": 1920,
+      "height": 1281,
+      "variants": [
+        {
+          "path": "/media/vendor-local/dbc6db6f3d89c3f2c5ef0052.webp",
+          "width": 480,
+          "height": 320,
+          "bytes": 63640
+        },
+        {
+          "path": "/media/vendor-local/568a2253b4d0d0f543b75357.webp",
+          "width": 768,
+          "height": 512,
+          "bytes": 143900
+        },
+        {
+          "path": "/media/vendor-local/69add47cc16231979128ed2e.webp",
+          "width": 1024,
+          "height": 683,
+          "bytes": 237922
+        },
+        {
+          "path": "/media/vendor-local/4ff61e2ab2e6abb7bb8720a2.webp",
+          "width": 1440,
+          "height": 960,
+          "bytes": 419328
+        },
+        {
+          "path": "/media/vendor-local/7972848b408fa38cf8b5df72.webp",
+          "width": 1920,
+          "height": 1281,
+          "bytes": 684980
+        }
+      ],
+      "optimized": true,
+      "original": {
+        "path": "/media/vendor-local/caf949065b43f9cd7fa6daf6.jpg",
+        "sha256": "caf949065b43f9cd7fa6daf6c4dbb219dca0ff73ba8acf0d13b1c474dd775430",
+        "bytes": 52192392,
+        "mime": "image/jpeg",
+        "archive": "media-local/originals/caf949065b43f9cd7fa6daf6.jpg"
+      }
+    },
+    "https://dzuwwfttnigeisicqyto.supabase.co/storage/v1/object/sign/amhimages/destinationwhattodo/what.palaisbahia.jpg": {
+      "path": "/media/vendor-local/b25f1b2294e3f63ed1642092.webp",
+      "sha256": "b25f1b2294e3f63ed1642092c80cd3567e2782ee3a66481d8b33db5efaa76ba6",
+      "bytes": 665964,
+      "mime": "image/webp",
+      "retrievedAt": "2026-12-01T11:08:10Z",
+      "width": 1920,
+      "height": 1281,
+      "variants": [
+        {
+          "path": "/media/vendor-local/74ae8bb7bbd220c19f64c369.webp",
+          "width": 480,
+          "height": 320,
+          "bytes": 38140
+        },
+        {
+          "path": "/media/vendor-local/b53b3b31e04210c947f1121f.webp",
+          "width": 768,
+          "height": 512,
+          "bytes": 97432
+        },
+        {
+          "path": "/media/vendor-local/73964dbc76527d0a597e4560.webp",
+          "width": 1024,
+          "height": 683,
+          "bytes": 179686
+        },
+        {
+          "path": "/media/vendor-local/15f5d19dbac1ab909b9eca4c.webp",
+          "width": 1440,
+          "height": 960,
+          "bytes": 365750
+        },
+        {
+          "path": "/media/vendor-local/b25f1b2294e3f63ed1642092.webp",
+          "width": 1920,
+          "height": 1281,
+          "bytes": 665964
+        }
+      ],
+      "optimized": true,
+      "original": {
+        "path": "/media/vendor-local/ac72c89acd553c1529b2ba91.jpg",
+        "sha256": "ac72c89acd553c1529b2ba9125d0e4d5d4145c83584482a5e92105b0fa694e88",
+        "bytes": 38777819,
+        "mime": "image/jpeg",
+        "archive": "media-local/originals/ac72c89acd553c1529b2ba91.jpg"
+      }
+    },
+    "https://images.unsplash.com/photo-1605822609015-c15761877840?w=800": {
+      "path": "/media/vendor-local/1789adea4810de4d2e090b0d.svg",
+      "sha256": "1789adea4810de4d2e090b0d4f9f63a09689d7108bb537c6120d505813df2358",
+      "bytes": 524,
+      "mime": "image/svg+xml",
+      "unavailable": true,
+      "originError": "HTTP Error 404: Not Found"
+    },
+    "https://images.unsplash.com/photo-1559929424-ef93098e9b64?w=800": {
+      "path": "/media/vendor-local/1789adea4810de4d2e090b0d.svg",
+      "sha256": "1789adea4810de4d2e090b0d4f9f63a09689d7108bb537c6120d505813df2358",
+      "bytes": 524,
+      "mime": "image/svg+xml",
+      "unavailable": true,
+      "originError": "HTTP Error 404: Not Found"
+    },
+    "https://images.unsplash.com/photo-1602514473439-5f6d88f5ef52?w=800": {
+      "path": "/media/vendor-local/1789adea4810de4d2e090b0d.svg",
+      "sha256": "1789adea4810de4d2e090b0d4f9f63a09689d7108bb537c6120d505813df2358",
+      "bytes": 524,
+      "mime": "image/svg+xml",
+      "unavailable": true,
+      "originError": "HTTP Error 404: Not Found"
+    },
+    "https://images.unsplash.com/photo-1590525287358-6932a3746a6f?w=800": {
+      "path": "/media/vendor-local/1789adea4810de4d2e090b0d.svg",
+      "sha256": "1789adea4810de4d2e090b0d4f9f63a09689d7108bb537c6120d505813df2358",
+      "bytes": 524,
+      "mime": "image/svg+xml",
+      "unavailable": true,
+      "originError": "HTTP Error 404: Not Found"
+    },
+    "https://images.unsplash.com/photo-1558980664-10b1c9a45b8f?w=800": {
+      "path": "/media/vendor-local/1789adea4810de4d2e090b0d.svg",
+      "sha256": "1789adea4810de4d2e090b0d4f9f63a09689d7108bb537c6120d505813df2358",
+      "bytes": 524,
+      "mime": "image/svg+xml",
+      "unavailable": true,
+      "originError": "HTTP Error 404: Not Found"
+    },
+    "https://upload.wikimedia.org/wikipedia/commons/7/7c/Ouazrariyassine2.jpg": {
+      "path": "/media/vendor-local/1789adea4810de4d2e090b0d.svg",
+      "sha256": "1789adea4810de4d2e090b0d4f9f63a09689d7108bb537c6120d505813df2358",
+      "bytes": 524,
+      "mime": "image/svg+xml",
+      "unavailable": true,
+      "originError": "HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)"
+    },
+    "https://upload.wikimedia.org/wikipedia/commons/8/8e/Ait_Ben_Haddou_%2816112394620%29.jpg": {
+      "path": "/media/vendor-local/1789adea4810de4d2e090b0d.svg",
+      "sha256": "1789adea4810de4d2e090b0d4f9f63a09689d7108bb537c6120d505813df2358",
+      "bytes": 524,
+      "mime": "image/svg+xml",
+      "unavailable": true,
+      "originError": "HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)"
+    },
+    "https://upload.wikimedia.org/wikipedia/commons/3/39/Cal%C3%A8che_typique_de_Marrakech.jpg": {
+      "path": "/media/vendor-local/1789adea4810de4d2e090b0d.svg",
+      "sha256": "1789adea4810de4d2e090b0d4f9f63a09689d7108bb537c6120d505813df2358",
+      "bytes": 524,
+      "mime": "image/svg+xml",
+      "unavailable": true,
+      "originError": "HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)"
+    },
+    "https://upload.wikimedia.org/wikipedia/commons/3/3c/Caleche_in_Marrakech_%282902168814%29.jpg": {
+      "path": "/media/vendor-local/1789adea4810de4d2e090b0d.svg",
+      "sha256": "1789adea4810de4d2e090b0d4f9f63a09689d7108bb537c6120d505813df2358",
+      "bytes": 524,
+      "mime": "image/svg+xml",
+      "unavailable": true,
+      "originError": "HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)"
+    },
+    "https://upload.wikimedia.org/wikipedia/commons/b/bb/Caleches_in_Marrakech_%282901397989%29.jpg": {
+      "path": "/media/vendor-local/1789adea4810de4d2e090b0d.svg",
+      "sha256": "1789adea4810de4d2e090b0d4f9f63a09689d7108bb537c6120d505813df2358",
+      "bytes": 524,
+      "mime": "image/svg+xml",
+      "unavailable": true,
+      "originError": "HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)"
+    },
+    "https://upload.wikimedia.org/wikipedia/commons/d/db/EssaouiraRamparts.JPG": {
+      "path": "/media/vendor-local/1789adea4810de4d2e090b0d.svg",
+      "sha256": "1789adea4810de4d2e090b0d4f9f63a09689d7108bb537c6120d505813df2358",
+      "bytes": 524,
+      "mime": "image/svg+xml",
+      "unavailable": true,
+      "originError": "HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)"
+    },
+    "https://upload.wikimedia.org/wikipedia/commons/c/c2/City_Walls_%2C_Essaouira_-_panoramio_%2824%29.jpg": {
+      "path": "/media/vendor-local/1789adea4810de4d2e090b0d.svg",
+      "sha256": "1789adea4810de4d2e090b0d4f9f63a09689d7108bb537c6120d505813df2358",
+      "bytes": 524,
+      "mime": "image/svg+xml",
+      "unavailable": true,
+      "originError": "HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)"
+    },
+    "https://upload.wikimedia.org/wikipedia/commons/d/d5/Ksar_A%C3%AFt_Benhaddou%2C_Marocco_%28%D8%A3%D9%8A%D8%AA_%D8%A8%D9%86_%D8%AD%D8%AF%D9%88%D8%8C_%D8%A7%D9%84%D9%85%D8%BA%D8%B1%D8%A8%2C_%E2%B4%B0%E2%B5%A2%E2%B5%9C_%E2%B5%83%E2%B4%B0%E2%B4%B7%E2%B4%B7%E2%B5%93%29.jpg": {
+      "path": "/media/vendor-local/1789adea4810de4d2e090b0d.svg",
+      "sha256": "1789adea4810de4d2e090b0d4f9f63a09689d7108bb537c6120d505813df2358",
+      "bytes": 524,
+      "mime": "image/svg+xml",
+      "unavailable": true,
+      "originError": "HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)"
+    },
+    "https://images.unsplash.com/photo-1600490033481-4b1931a7395a?w=800": {
+      "path": "/media/vendor-local/1789adea4810de4d2e090b0d.svg",
+      "sha256": "1789adea4810de4d2e090b0d4f9f63a09689d7108bb537c6120d505813df2358",
+      "bytes": 524,
+      "mime": "image/svg+xml",
+      "unavailable": true,
+      "originError": "HTTP Error 404: Not Found"
+    },
+    "https://images.unsplash.com/photo-1571422345428-56f8f877f86d?w=800": {
+      "path": "/media/vendor-local/1789adea4810de4d2e090b0d.svg",
+      "sha256": "1789adea4810de4d2e090b0d4f9f63a09689d7108bb537c6120d505813df2358",
+      "bytes": 524,
+      "mime": "image/svg+xml",
+      "unavailable": true,
+      "originError": "HTTP Error 404: Not Found"
+    },
+    "https://upload.wikimedia.org/wikipedia/commons/a/ae/Essaouira_beach.jpg": {
+      "path": "/media/vendor-local/1789adea4810de4d2e090b0d.svg",
+      "sha256": "1789adea4810de4d2e090b0d4f9f63a09689d7108bb537c6120d505813df2358",
+      "bytes": 524,
+      "mime": "image/svg+xml",
+      "unavailable": true,
+      "originError": "HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)"
+    },
+    "https://images.unsplash.com/photo-1607082349566-1873428e3f5c?w=800": {
+      "path": "/media/vendor-local/1789adea4810de4d2e090b0d.svg",
+      "sha256": "1789adea4810de4d2e090b0d4f9f63a09689d7108bb537c6120d505813df2358",
+      "bytes": 524,
+      "mime": "image/svg+xml",
+      "unavailable": true,
+      "originError": "HTTP Error 404: Not Found"
+    },
+    "https://upload.wikimedia.org/wikipedia/commons/6/6d/Moulay_El_Yazid_Mosque_in_Marrakech.jpg": {
+      "path": "/media/vendor-local/1789adea4810de4d2e090b0d.svg",
+      "sha256": "1789adea4810de4d2e090b0d4f9f63a09689d7108bb537c6120d505813df2358",
+      "bytes": 524,
+      "mime": "image/svg+xml",
+      "unavailable": true,
+      "originError": "HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)"
+    },
+    "https://upload.wikimedia.org/wikipedia/commons/b/b6/Morocco_-_Essaouira_Part_2_%2831679848385%29.jpg": {
+      "path": "/media/vendor-local/1789adea4810de4d2e090b0d.svg",
+      "sha256": "1789adea4810de4d2e090b0d4f9f63a09689d7108bb537c6120d505813df2358",
+      "bytes": 524,
+      "mime": "image/svg+xml",
+      "unavailable": true,
+      "originError": "HTTP Error 429: Too many requests - please contact noc@wikimedia.org to discuss a less disruptive approach or instead use thumbnail images in sizes listed on https://w.wiki/GHai. (0c640b1)"
+    }
+  }
+}

@@ -1,53 +1,15 @@
-import { useRef, useEffect } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { MapPin, ExternalLink } from "lucide-react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-gsap.registerPlugin(ScrollTrigger);
 
 const DestinationMap = ({ mapUrl, destinationName, sectionRef }) => {
   const { t } = useLanguage();
-  const headerRef = useRef(null);
-  const mapContainerRef = useRef(null);
-
-  useEffect(() => {
-    if (!mapUrl) return;
-    const ctx = gsap.context(() => {
-      if (headerRef.current) {
-        gsap.from(headerRef.current, {
-          y: 30,
-          duration: 0.8,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: headerRef.current,
-            start: "top 82%",
-            once: true,
-          },
-        });
-      }
-      if (mapContainerRef.current) {
-        gsap.from(mapContainerRef.current, {
-          y: 40,
-          duration: 0.9,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: mapContainerRef.current,
-            start: "top 82%",
-            once: true,
-          },
-        });
-      }
-    });
-    return () => ctx.revert();
-  }, [mapUrl]);
 
   if (!mapUrl) return null;
 
   return (
     <section id="map" ref={sectionRef} className="py-20 md:py-32 bg-white relative">
       <div className="content-wrapper">
-        <div ref={headerRef} className="text-center mb-14">
+        <div className="text-center mb-14">
           <span className="font-montserrat uppercase tracking-[0.35em] text-[0.6rem] text-brand-action font-semibold">
             {t("location") || "Location"}
           </span>
@@ -57,8 +19,7 @@ const DestinationMap = ({ mapUrl, destinationName, sectionRef }) => {
         </div>
 
         <div
-          ref={mapContainerRef}
-          className="relative overflow-hidden shadow-lg border border-brand-ink/5 group"
+          className="amh-editorial-entry relative overflow-hidden shadow-lg border border-brand-ink/5 group"
         >
           <div className="aspect-video">
             <iframe

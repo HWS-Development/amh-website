@@ -1,34 +1,10 @@
-import { useRef, useEffect } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import OptimizedImage from "@/components/ui/OptimizedImage";
-import { Link as RouterLink } from "react-router-dom";
+import { Link as RouterLink } from "@/contexts/LanguageContext";
 import { ArrowUpRight } from "lucide-react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-gsap.registerPlugin(ScrollTrigger);
 
 const DestinationWhatToDo = ({ whatToDo, heroImage, sectionRef }) => {
   const { t } = useLanguage();
-  const gridRef = useRef(null);
-
-  useEffect(() => {
-    if (!whatToDo?.length || !gridRef.current) return;
-    const ctx = gsap.context(() => {
-      gsap.from(gridRef.current.children, {
-        y: 50,
-        duration: 0.9,
-        stagger: 0.1,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: gridRef.current,
-          start: "top 80%",
-          once: true,
-        },
-      });
-    }, gridRef);
-    return () => ctx.revert();
-  }, [whatToDo]);
 
   if (!whatToDo || whatToDo.length === 0) return null;
 
@@ -44,7 +20,7 @@ const DestinationWhatToDo = ({ whatToDo, heroImage, sectionRef }) => {
           </h2>
         </div>
 
-        <div ref={gridRef} className="grid gap-8 grid-cols-[repeat(auto-fit,minmax(280px,1fr))]">
+        <div className="amh-editorial-entry grid gap-8 grid-cols-[repeat(auto-fit,minmax(280px,1fr))]">
           {whatToDo.map((activity, index) => (
             <div
               key={index}
@@ -53,7 +29,8 @@ const DestinationWhatToDo = ({ whatToDo, heroImage, sectionRef }) => {
               {(activity.image_url || heroImage) && <div className="relative h-[260px] overflow-hidden">
                 <OptimizedImage
                   src={activity.image_url || heroImage}
-                  alt={activity.title}
+                  alt={activity.image_url ? activity.title : ''}
+                  sizes="(min-width: 1024px) 30vw, (min-width: 680px) 46vw, 92vw"
                   className="w-full h-full object-cover transition-transform duration-[1200ms] group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-brand-ink/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700" />

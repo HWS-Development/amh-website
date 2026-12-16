@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 const EMPTY_CATALOGS = {
   amenities: [],
@@ -33,11 +33,12 @@ async function fetchPartnerCatalogs() {
 }
 
 export function usePartnerCatalogs() {
+  const published = useQueryClient().getQueryDefaults(['partner-catalogs']).staleTime === Infinity;
   return useQuery({
     queryKey: ['partner-catalogs'],
     queryFn: fetchPartnerCatalogs,
-    staleTime: 60 * 60 * 1000,
-    gcTime: 24 * 60 * 60 * 1000,
+    staleTime: published ? Infinity : 60 * 60 * 1000,
+    gcTime: published ? Infinity : 24 * 60 * 60 * 1000,
     retry: 1,
   });
 }

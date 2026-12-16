@@ -1,15 +1,13 @@
-import React, { useState } from 'react';
-import { optimizeImageUrl, supportsResponsiveResize } from '@/lib/imageUtils';
+import React, { useEffect, useRef, useState } from 'react';
+import { optimizeImageUrl, localImageVariants, localImageMetadata } from '@/lib/imageUtils';
 
 /**
  * Drop-in `<img>` replacement with:
  *   - `loading="lazy"` by default            (skipped when `loading="eager"`)
  *   - `decoding="async"` + `fetchpriority="auto"`
- *   - Automatic `quality=60` for every URL
- *   - Responsive `srcset` for CDNs that support resizing
- *     (Cloudflare Images)
- *   - Smooth fade-in on load so partially-decoded JPEGs don't appear
- *     "piece by piece"; the image is fully revealed only once decoded.
+ *   - Pre-encoded local WebP assets, without a runtime quality/CDN request
+ *   - Responsive `srcset` describing real, locally generated width variants
+ *   - Images paint from the initial HTML, independently of hydration.
  *
  * Accepts all standard <img> attributes plus:
  *   - `quality`   (number) — JPEG/WebP quality (default 60).
@@ -18,7 +16,6 @@ import { optimizeImageUrl, supportsResponsiveResize } from '@/lib/imageUtils';
  *   - `fade`      (bool)   — disable fade-in when false.
  *   - `width`     (number) — base width hint for the 1x source.
  */
-const DEFAULT_WIDTHS = [400, 640, 960, 1280, 1600];
 
 const OptimizedImage = React.forwardRef(
   (
@@ -30,16 +27,19 @@ const OptimizedImage = React.forwardRef(
       height,
       sizes,
       responsive = true,
-      fade = true,
+      fade = false,
       onLoad,
       onError,
       style,
+      fetchPriority,
+      fetchpriority,
       className = '',
       ...props
     },
     ref,
   ) => {
     const [loaded, setLoaded] = useState(false);
+    const image = useRef(null);
 
     const baseSrc = optimizeImageUrl(src, {
       quality,
@@ -49,20 +49,23 @@ const OptimizedImage = React.forwardRef(
 
     // srcset only when the CDN actually supports resize
     let srcSet;
-    if (responsive && supportsResponsiveResize(src)) {
-      srcSet = DEFAULT_WIDTHS.map(
-        (w) => `${optimizeImageUrl(src, { quality, width: w })} ${w}w`,
-      ).join(', ');
+    const variants = localImageVariants(src);
+    const dimensions = localImageMetadata(src, baseSrc);
+    useEffect(() => {
+      if (fade && image.current?.complete && image.current.naturalWidth > 0) setLoaded(true);
+    }, [baseSrc, fade]);
+    if (responsive && variants.length) {
+      srcSet = variants.map((variant) => `${variant.path} ${variant.width}w`).join(', ');
     }
 
     const handleLoad = (e) => {
-      setLoaded(true);
+      if (fade) setLoaded(true);
       if (onLoad) onLoad(e);
     };
 
     const handleError = (e) => {
       // Reveal even on error so the broken-image icon / alt text shows
-      setLoaded(true);
+      if (fade) setLoaded(true);
       if (onError) onError(e);
     };
 
@@ -77,13 +80,19 @@ const OptimizedImage = React.forwardRef(
 
     return (
       <img
-        ref={ref}
+        ref={(element) => {
+          image.current = element;
+          if (typeof ref === 'function') ref(element);
+          else if (ref) ref.current = element;
+        }}
         src={baseSrc}
+        width={dimensions.width}
+        height={dimensions.height}
         srcSet={srcSet}
         sizes={srcSet ? (sizes || '(max-width: 768px) 100vw, 50vw') : undefined}
         loading={loading}
         decoding="async"
-        fetchpriority={props.fetchPriority || props.fetchpriority || 'auto'}
+        fetchpriority={fetchPriority || fetchpriority || (loading === 'lazy' ? 'low' : undefined)}
         onLoad={handleLoad}
         onError={handleError}
         style={fadeStyle}

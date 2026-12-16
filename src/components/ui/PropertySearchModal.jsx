@@ -72,7 +72,7 @@ export default function PropertySearchModal({ open, onClose, riads }) {
               onClick={() => (window.location.href = buildPropertyDetailHref(r.property_type_id || r.propertyTypeId, r.hotelName))}
               className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 ${i===idx ? "bg-neutral-100" : "hover:bg-neutral-50"}`}
             >
-              <OptimizedImage src={r.image_urls?.[0]} alt={r.hotelName} className="h-14 w-20 rounded-lg object-cover" />
+              {r.image_urls?.[0] && <OptimizedImage src={r.image_urls[0]} alt={r.hotelName} className="h-14 w-20 rounded-lg object-cover" />}
               <div className="min-w-0 flex-1">
                 <div className="truncate font-semibold">{r.hotelName}</div>
                 <div className="truncate text-sm text-neutral-500">{r.city} · {r.quartier}</div>

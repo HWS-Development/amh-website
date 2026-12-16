@@ -8,22 +8,27 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { getTranslated } from '@/lib/utils';
-
-const MGH_PUBLIC_API_URL = 'https://mgh-dashboard.hospitalitywebservices.com/api/public';
+export let editorialCatalog = { experiences: [], destinations: [] };
+export function setEditorialCatalog(catalog) { editorialCatalog = catalog; }
+export const getPublishedExperiences = () => editorialCatalog.experiences || [];
+export function experienceCards(locale) {
+  return getPublishedExperiences().map((row) => ({ slug: row.slug,
+    title: getTranslated(row.title_tr, locale), desc: getTranslated(row.short_intro_tr, locale), img: row.hero_image_url,
+    href: `/experiences/${row.slug}`, destination: row.destination || getTranslated(row.destination_tr, locale),
+    duration: row.duration_label || getTranslated(row.duration_tr, locale), sort: row.sort_order ?? 9999,
+  })).sort((a, b) => a.sort - b.sort);
+}
 
 const fetchMghPublicData = async (path, { signal } = {}) => {
-  const response = await fetch(`${MGH_PUBLIC_API_URL}${path}`, {
-    headers: { Accept: 'application/json' },
-    signal,
-  });
-
-  if (response.status === 404) return null;
-  if (!response.ok) {
-    throw new Error(`MGH public API request failed (${response.status})`);
-  }
-
-  const payload = await response.json();
-  return payload?.data ?? null;
+  if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
+  const url = new URL(path, 'https://local.invalid');
+  const [kind, item] = url.pathname.split('/').filter(Boolean);
+  const rows = editorialCatalog[kind];
+  if (!Array.isArray(rows)) return null;
+  if (item && item !== 'by-slugs') return structuredClone(rows.find((row) => row.slug === decodeURIComponent(item)) || null);
+  const slugs = url.searchParams.get('slugs')?.split(',').filter(Boolean);
+  const limit = Math.min(500, Math.max(1, Number(url.searchParams.get('limit')) || 500));
+  return structuredClone((slugs?.length ? rows.filter((row) => slugs.includes(row.slug)) : rows).slice(0, limit));
 };
 
 // ─── Experiences ───────────────────────────────────────────────────────────
@@ -70,6 +75,7 @@ export function useMghDestinations() {
   return useQuery({
     queryKey: ['mgh-destinations'],
     queryFn: ({ signal }) => listDestinations({ signal }),
+    initialData: editorialCatalog.destinations,
     staleTime: 60 * 1000,
   });
 }

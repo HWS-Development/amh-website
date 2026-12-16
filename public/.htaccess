@@ -1,29 +1,40 @@
+# La Centrale des Riads — LWS mutualisé (pas de directive Options, bloquée par LWS).
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
 
-  # API routes → PHP handler (must be before SPA fallback)
-  RewriteCond %{REQUEST_URI} ^/api/
-  RewriteRule ^api/?(.*)$ api/index.php [QSA,L]
+  # L'API PHP déjà installée sur LWS est maintenue hors de la synchronisation FTPS.
+  RewriteRule ^api/index\.php$ - [L]
+  RewriteRule ^api(?:/.*)?$ api/index.php [QSA,L]
+  RewriteRule ^\.well-known(?:/|$) - [L]
+  RewriteRule ^__amh-route\.php$ - [L]
+  RewriteRule ^data/route-map\.json$ - [F,L]
 
-  # SPA fallback — serve index.html for any non-file, non-api route
-  RewriteCond %{REQUEST_FILENAME} !-f
-  RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteRule ^ index.html [L]
+  # Servir les vraies ressources avec Apache. robots.txt passe par le routeur
+  # pour rendre les prévisualisations privées à l'indexation.
+  RewriteCond %{REQUEST_FILENAME} -f
+  RewriteCond %{REQUEST_URI} !\.html?$ [NC]
+  RewriteCond %{REQUEST_URI} !^/robots\.txt$ [NC]
+  RewriteRule ^ - [L]
+
+  # Pas de fallback SPA : le manifeste connaît pages, alias et vrais 404.
+  RewriteRule ^ __amh-route.php [END]
+</IfModule>
+
+<IfModule mod_mime.c>
+  AddType application/xml .xml
+  AddType text/plain .txt
+  AddType text/javascript .js .mjs
+  AddType image/webp .webp
+  AddType image/avif .avif
+  AddType font/woff2 .woff2
 </IfModule>
 
 <IfModule mod_headers.c>
-  Header set X-Powered-By "LWS"
-
-  # Keep SPA HTML fresh so deployments are visible immediately.
-  Header set Cache-Control "no-cache, no-store, must-revalidate"
-  Header set Pragma "no-cache"
-  Header set Expires "0"
-  
-  # Cache fingerprinted/static files in the browser.
-  <If "%{REQUEST_URI} =~ m#^/(assets|images)/.*$#">
-    Header set Cache-Control "public, max-age=604800, immutable"
-    Header unset Pragma
-    Header unset Expires
+  <If "%{REQUEST_URI} =~ m#^/(assets/|media/vendor-local/|media/riads/|media/perf/|data/(catalog|site|stay|story)-[a-f0-9]{16}\.json$)#">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </If>
+  <If "%{REQUEST_URI} =~ m#^/data/(catalog|site|stay|story)-[a-f0-9]{16}\.json$#">
+    Header set X-Robots-Tag "noindex"
   </If>
 </IfModule>

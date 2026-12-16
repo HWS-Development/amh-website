@@ -1,9 +1,9 @@
-import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { Helmet } from 'react-helmet';
-import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
-import { listDestinations } from '@/lib/mghApi';
-import { Loader2, ArrowUpRight, MapPin, Sparkles, Compass } from 'lucide-react';
+import React, { useMemo } from 'react';
+import { Link } from '@/contexts/LanguageContext';
+import { motion, useScroll, useTransform } from 'framer-motion';
+import { useSiteReducedMotion as useReducedMotion } from '@/lib/useSiteReducedMotion';
+import { editorialCatalog } from '@/lib/mghApi';
+import { ArrowUpRight, MapPin, Sparkles, Compass } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { getTranslated } from '@/lib/utils';
 import { usePartnerHotels } from '@/lib/partnerHotelsApi';
@@ -19,8 +19,6 @@ import {
 } from '@/components/motion/primitives';
 
 const DestinationsLandingPage = () => {
-  const [destinations, setDestinations] = useState([]);
-  const [loading, setLoading] = useState(true);
   const { t, currentLanguage } = useLanguage();
   const { data: partnerHotels = [] } = usePartnerHotels();
   const reduce = useReducedMotion();
@@ -28,47 +26,17 @@ const DestinationsLandingPage = () => {
   const heroY = useTransform(scrollY, [0, 600], [0, -80]);
   const heroOpacity = useTransform(scrollY, [0, 500], [1, 0.4]);
 
-  useEffect(() => {
-    const fetchDestinations = async () => {
-      setLoading(true);
-      try {
-        const data = await listDestinations();
-        setDestinations((data || []).map((dest) => ({
-          ...dest,
-          name: getTranslated(dest.name_tr ?? dest.name, currentLanguage),
-          subtitle: getTranslated(dest.subtitle_tr ?? dest.subtitle, currentLanguage),
-          intro: getTranslated(dest.intro_rich ?? dest.intro_rich_tr, currentLanguage),
-        })));
-      } catch (error) {
-        console.error('Error fetching destinations:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchDestinations();
-  }, [currentLanguage]);
-
-  if (loading) {
-    return (
-      <div className="w-full min-h-screen flex items-center justify-center bg-brand-beige/40">
-        <Loader2 className="w-10 h-10 text-brand-action animate-spin" />
-      </div>
-    );
-  }
+  const destinations = useMemo(() => (editorialCatalog.destinations || []).map((dest) => ({ ...dest,
+    name: getTranslated(dest.name_tr ?? dest.name, currentLanguage),
+    subtitle: getTranslated(dest.subtitle_tr ?? dest.subtitle, currentLanguage),
+    intro: getTranslated(dest.intro_rich ?? dest.intro_rich_tr, currentLanguage),
+  })), [currentLanguage]);
 
   const pageTitle = t('exploreOurDestinations');
   const pageDescription = t('discoverTheSoulOfMorocco');
 
   return (
     <>
-      <Helmet>
-        <title>{`${pageTitle} · MGH`}</title>
-        <meta name="description" content={pageDescription} />
-        <link rel="canonical" href={`${import.meta.env.VITE_APP_BASE_URL || 'https://amh.ma'}/destinations`} />
-        <meta property="og:title" content={`${pageTitle} · MGH`} />
-        <meta property="og:description" content={pageDescription} />
-      </Helmet>
-
       <div className="bg-white">
         {/* ─── HERO ─── */}
         <section className="relative pt-32 md:pt-40 pb-24 md:pb-32 bg-gradient-to-br from-brand-beige/70 via-brand-beige/40 to-white overflow-hidden">
@@ -182,7 +150,7 @@ const DestinationsLandingPage = () => {
                         <Spotlight color="rgba(255,255,255,0.2)" radius={320} />
 
                         <span className="absolute top-6 left-6 font-display italic text-white/95 text-[clamp(2rem,3vw,3rem)] tracking-tight leading-none drop-shadow-[0_2px_8px_rgba(0,0,0,0.4)]">
-                          {String(index + 1).padStart(2, '0')}
+                          {index + 1}
                         </span>
 
                         <span className="absolute top-6 right-6 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/30 text-white/95 text-[0.6rem] font-montserrat font-semibold uppercase tracking-[0.22em]">
@@ -203,7 +171,7 @@ const DestinationsLandingPage = () => {
                     <div className="md:col-span-5 [direction:ltr] md:px-2 lg:px-6">
                       <p className="font-montserrat text-[0.65rem] font-semibold uppercase tracking-[0.36em] text-brand-action/90 mb-4 inline-flex items-center gap-2">
                         <span className="w-6 h-px bg-brand-action/60" />
-                        {t('destination') || 'Destination'} · {String(index + 1).padStart(2, '0')}
+                        {t('destination') || 'Destination'} · {index + 1}
                       </p>
                       <h2 className="font-display text-brand-ink text-[clamp(2rem,3.8vw,3.6rem)] leading-[1.05] tracking-tight font-medium">
                         {dest.name}

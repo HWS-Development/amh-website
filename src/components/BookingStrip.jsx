@@ -1,17 +1,18 @@
-import React, { useState, useRef, useMemo } from 'react';
-import { useLanguage } from '@/contexts/LanguageContext';
+import React, { lazy, Suspense, useState, useEffect, useMemo } from 'react';
+import { useBooking, useLanguage } from '@/contexts/LanguageContext';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Calendar as CalendarComponent } from '@/components/ui/calendar';
-import { format } from 'date-fns';
+import { bookingDate, numericBookingDate, shortBookingDate } from '@/lib/bookingDates';
 import { cn, getTranslated } from '@/lib/utils';
 import { useToast } from '@/components/ui/use-toast';
 import { MapPin, CalendarDays, Users, Minus, Plus, Search as SearchIcon, BedDouble, Baby } from 'lucide-react';
 import { useMghDestinations } from '@/lib/mghApi';
-import { applySimpleBookingDestination, getSimpleBookingPlaceId } from '@/lib/simpleBooking';
+import { createSimpleBookingLink, getSimpleBookingPlaceId, todayInMorocco, validStay } from '@/lib/simpleBooking';
+import { trackBookingHandoff } from '@/lib/bookingTracking';
 
 const MAX_ROOMS = 6;
 const CHILD_AGES = Array.from({ length: 13 }, (_, age) => age);
+const CalendarComponent = lazy(() => import('./BookingCalendar.jsx'));
 
 const Stepper = ({ label, hint, value, min, max, onChange, Icon }) => {
   const dec = () => onChange(Math.max(min, value - 1));
@@ -158,16 +159,20 @@ const RoomAllocationEditor = ({
   </>
 );
 
-const BookingStrip = ({ date, onDateChange, isSticky = false, isMobile = false, onSearch }) => {
+const BookingStrip = ({ isSticky = false, isMobile = false, onSearch }) => {
   const { t, currentLanguage } = useLanguage();
+  const { date, onDateChange, destination, setDestination, roomAllocations, setRoomAllocations } = useBooking();
   const { toast } = useToast();
-  const [destination, setDestination] = useState('');
-  const [roomAllocations, setRoomAllocations] = useState([
-    { adults: 2, childAges: [] },
-  ]);
   const [destOpen, setDestOpen] = useState(false);
   const [guestsOpen, setGuestsOpen] = useState(false);
-  const stripRef = useRef(null);
+  const [narrow, setNarrow] = useState(isMobile);
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 767px)');
+    const update = () => setNarrow(isMobile || media.matches);
+    update();
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, [isMobile]);
   const { data: mghDestinations = [], isLoading: destinationsLoading } = useMghDestinations();
   const destinations = useMemo(() => {
     return [
@@ -256,27 +261,29 @@ const BookingStrip = ({ date, onDateChange, isSticky = false, isMobile = false, 
 
     if (!validateChildAges()) return;
 
-    const checkin = format(date.from, 'yyyy-MM-dd');
-    const checkout = format(date.to, 'yyyy-MM-dd');
+    const checkin = bookingDate(date.from);
+    const checkout = bookingDate(date.to);
+    if (!validStay(checkin, checkout)) {
+      toast({ title: t('missingDates'), description: t('invalidStayDates'), variant: 'destructive' });
+      return;
+    }
 
     const guestParams = roomAllocations.map((room) => [
       ...Array(room.adults).fill('A'),
       ...room.childAges.map(String),
     ].join(',')).join('|');
 
-    const simplebookingUrl = new URL(import.meta.env.VITE_SIMPLEBOOKING_BASE || 'https://www.simplebooking.it/portal/256');
-    const params = {
+    const simplebookingUrl = createSimpleBookingLink({
       lang: currentLanguage.split('-')[0].toUpperCase(),
       cur: 'EUR',
       in: checkin,
       out: checkout,
       guests: guestParams,
-    };
-    Object.entries(params).forEach(([key, value]) => simplebookingUrl.searchParams.set(key, value));
-    applySimpleBookingDestination(simplebookingUrl, destination);
-
+      city: destination,
+    }, import.meta.env.VITE_SIMPLEBOOKING_BASE);
+    trackBookingHandoff({ surface: 'portal_search', locale: currentLanguage, destination });
     if (onSearch) onSearch();
-    window.location.assign(simplebookingUrl.toString());
+    window.location.assign(simplebookingUrl);
   };
 
   const selectedDestLabel = useMemo(() => {
@@ -289,118 +296,32 @@ const BookingStrip = ({ date, onDateChange, isSticky = false, isMobile = false, 
 
   /* ─────────── Reusable field styles ─────────── */
   const fieldBase = cn(
-    'flex items-center gap-2.5 cursor-pointer select-none font-montserrat',
-    'h-[56px] px-4 transition-all duration-300 bg-white',
+    'flex min-w-0 items-center gap-2.5 cursor-pointer select-none font-montserrat',
+    'h-[56px] px-3 sm:px-4 transition-all duration-300 bg-white',
     'border border-transparent hover:border-brand-action/30 hover:shadow-md'
   );
-  const labelClass = 'flex-1 text-left text-[0.72rem] sm:text-[0.78rem] font-semibold text-brand-ink uppercase tracking-[0.12em] truncate';
+  const labelClass = 'min-w-0 flex-1 text-left text-[0.72rem] lg:text-[0.78rem] font-semibold leading-tight text-brand-ink uppercase tracking-[0.08em] break-words';
   const iconClass = 'w-4 h-4 text-brand-action shrink-0';
+  const [year, month, day] = todayInMorocco().split('-').map(Number);
+  const minDate = new Date(year, month - 1, day);
+  const calendar = (months) => <Suspense fallback={<p className="p-4" role="status">{t('loading')}</p>}><CalendarComponent
+    initialFocus mode="range" defaultMonth={date?.from || minDate} selected={date} onSelect={onDateChange}
+    numberOfMonths={months} language={currentLanguage} disabled={{ before: minDate }} />
+  </Suspense>;
+  const dateLabel = (value) => shortBookingDate(value, currentLanguage);
 
-  /* ═══════════════════════ MOBILE ═══════════════════════ */
-  if (isMobile) {
-    return (
-      <div className="flex flex-col gap-2.5 w-full">
-        {/* Destination */}
-        <Popover open={destOpen} onOpenChange={setDestOpen}>
-          <PopoverTrigger asChild>
-            <div className={fieldBase}>
-              <MapPin className={iconClass} />
-              <span className={labelClass}>{selectedDestLabel}</span>
-            </div>
-          </PopoverTrigger>
-          <PopoverContent className="w-[min(92vw,320px)] max-h-[min(60vh,24rem)] overflow-y-auto p-1.5 shadow-2xl border-brand-ink/5" align="center">
-            {destinationsLoading && <p className="px-3 py-2.5 text-xs font-montserrat">{t('loading')}</p>}
-            {destinations.map((d) => (
-              <button
-                key={d.value}
-                disabled={d.disabled}
-                onClick={() => { setDestination(d.value); setDestOpen(false); }}
-                className={cn(
-                  'w-full text-left px-3 py-2.5 text-xs font-medium font-montserrat hover:bg-brand-beige transition-colors disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent',
-                  destination === d.value && 'bg-brand-beige text-brand-action'
-                )}
-              >
-                {d.label}
-                {d.disabled && <span className="mt-1 block text-[0.6rem] font-normal">{t('bookingDestinationUnavailable')}</span>}
-              </button>
-            ))}
-          </PopoverContent>
-        </Popover>
-
-        {/* Dates */}
-        <Popover>
-          <PopoverTrigger asChild>
-            <div className={fieldBase}>
-              <CalendarDays className={iconClass} />
-              <span className={labelClass}>
-                {date?.from
-                  ? date.to
-                    ? `${format(date.from, 'dd MMM')} → ${format(date.to, 'dd MMM')}`
-                    : format(date.from, 'dd/MM/yyyy')
-                  : t('dates')}
-              </span>
-            </div>
-          </PopoverTrigger>
-          <PopoverContent className="w-auto p-0 shadow-2xl border-brand-ink/5" align="center">
-            <CalendarComponent
-              initialFocus
-              mode="range"
-              defaultMonth={date?.from}
-              selected={date}
-              onSelect={onDateChange}
-              numberOfMonths={1}
-              disabled={{ before: new Date() }}
-            />
-          </PopoverContent>
-        </Popover>
-
-        {/* Guests & Rooms */}
-        <Popover open={guestsOpen} onOpenChange={setGuestsOpen}>
-          <PopoverTrigger asChild>
-            <div className={fieldBase}>
-              <Users className={iconClass} />
-              <span className={labelClass}>{guestsRoomsLabel}</span>
-            </div>
-          </PopoverTrigger>
-          <PopoverContent className="w-[min(92vw,340px)] p-4 shadow-2xl border-brand-ink/5" align="center">
-            <RoomAllocationEditor
-              roomAllocations={roomAllocations}
-              onAdultsChange={updateRoomAdults}
-              onChildrenChange={updateRoomChildren}
-              onChildAgeChange={updateChildAge}
-              onAddRoom={addRoom}
-              onRemoveRoom={removeRoom}
-              onDone={closeGuests}
-              t={t}
-            />
-          </PopoverContent>
-        </Popover>
-
-        {/* Search */}
-        <Button
-          onClick={handleSearchClick}
-          className="bg-brand-action hover:bg-brand-action/90 text-white font-semibold uppercase tracking-[0.14em] h-[56px] text-xs font-montserrat shadow-md hover:shadow-lg transition-all"
-        >
-          <SearchIcon className="w-4 h-4 mr-2" />
-          {t('recherchez')}
-        </Button>
-      </div>
-    );
-  }
-
-  /* ═══════════════════════ DESKTOP ═══════════════════════ */
   return (
-    <div ref={stripRef} className="w-full">
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-px bg-brand-ink/10 items-stretch w-full">
+    <div className="w-full">
+      <div className={cn('amh-booking-fields-grid grid grid-cols-1 gap-2.5 items-stretch w-full', !isMobile && 'md:grid-cols-4 md:gap-px md:bg-brand-ink/10')}>
         {/* Destination */}
         <Popover open={destOpen} onOpenChange={setDestOpen}>
           <PopoverTrigger asChild>
-            <div className={fieldBase}>
+            <button type="button" className={fieldBase} data-booking-field="destination">
               <MapPin className={iconClass} />
               <span className={labelClass}>{selectedDestLabel}</span>
-            </div>
+            </button>
           </PopoverTrigger>
-          <PopoverContent className="w-56 max-h-[min(60vh,24rem)] overflow-y-auto p-1.5 shadow-2xl border-brand-ink/5" align="start">
+          <PopoverContent className="w-[min(92vw,320px)] md:w-56 max-h-[min(60vh,24rem)] overflow-y-auto p-1.5 shadow-2xl border-brand-ink/5" align={narrow ? 'center' : 'start'}>
             {destinationsLoading && <p className="px-3 py-2.5 text-xs font-montserrat">{t('loading')}</p>}
             {destinations.map((d) => (
               <button
@@ -422,39 +343,31 @@ const BookingStrip = ({ date, onDateChange, isSticky = false, isMobile = false, 
         {/* Dates */}
         <Popover>
           <PopoverTrigger asChild>
-            <div className={fieldBase}>
+            <button type="button" className={fieldBase} data-booking-field="dates">
               <CalendarDays className={iconClass} />
               <span className={labelClass}>
                 {date?.from
                   ? date.to
-                    ? `${format(date.from, 'dd MMM')} → ${format(date.to, 'dd MMM')}`
-                    : format(date.from, 'dd/MM/yyyy')
+                    ? `${dateLabel(date.from)} → ${dateLabel(date.to)}`
+                    : numericBookingDate(date.from)
                   : t('dates')}
               </span>
-            </div>
+            </button>
           </PopoverTrigger>
-          <PopoverContent className="w-auto p-0 shadow-2xl border-brand-ink/5" align="start">
-            <CalendarComponent
-              initialFocus
-              mode="range"
-              defaultMonth={date?.from}
-              selected={date}
-              onSelect={onDateChange}
-              numberOfMonths={2}
-              disabled={{ before: new Date() }}
-            />
+          <PopoverContent className="w-auto p-0 shadow-2xl border-brand-ink/5" align={narrow ? 'center' : 'start'}>
+            {calendar(narrow ? 1 : 2)}
           </PopoverContent>
         </Popover>
 
         {/* Guests & Rooms */}
         <Popover open={guestsOpen} onOpenChange={setGuestsOpen}>
           <PopoverTrigger asChild>
-            <div className={fieldBase}>
+            <button type="button" className={fieldBase} data-booking-field="guests">
               <Users className={iconClass} />
               <span className={labelClass}>{guestsRoomsLabel}</span>
-            </div>
+            </button>
           </PopoverTrigger>
-          <PopoverContent className="w-[380px] p-4 shadow-2xl border-brand-ink/5" align="start">
+          <PopoverContent className="w-[min(92vw,380px)] p-4 shadow-2xl border-brand-ink/5" align={narrow ? 'center' : 'start'}>
             <RoomAllocationEditor
               roomAllocations={roomAllocations}
               onAdultsChange={updateRoomAdults}
@@ -469,12 +382,12 @@ const BookingStrip = ({ date, onDateChange, isSticky = false, isMobile = false, 
         </Popover>
 
         {/* Search */}
-        <Button
+        <Button data-booking-field="submit"
           onClick={handleSearchClick}
-          className="bg-brand-action hover:bg-brand-action/90 text-white font-bold uppercase tracking-[0.14em] h-[56px] text-xs sm:text-sm whitespace-nowrap font-montserrat shadow-md hover:shadow-xl transition-all duration-300 group"
+          className="min-w-0 gap-2 bg-brand-action hover:bg-brand-action/90 px-3 text-center text-xs font-bold uppercase leading-snug tracking-[0.1em] text-white h-[56px] lg:text-sm font-montserrat shadow-md hover:shadow-xl transition-all duration-300 group"
         >
-          <SearchIcon className="w-4 h-4 mr-2 transition-transform duration-300 group-hover:rotate-12" />
-          {t('recherchez')}
+          <SearchIcon aria-hidden="true" className="w-4 h-4 shrink-0 motion-safe:transition-transform motion-safe:group-hover:rotate-12" />
+          <span className="min-w-0 text-balance">{t('recherchez')}</span>
         </Button>
       </div>
     </div>

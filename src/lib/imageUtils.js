@@ -1,14 +1,13 @@
 /**
  * Image URL optimization utilities.
  *
- * Supports per-CDN rewriting + width/quality params:
- *   - Cloudflare Images (imagedelivery.net) → /w=<W>,q=<Q> variant
- *   - All other URLs    → ?quality=<Q> appended (best-effort)
+ * Selects real local image variants prepared during the media migration.
+ * No runtime CDN transformation, signed-image request or quality API.
  *
  * The same utility is used to build single src and srcset entries.
  */
 
-const CLOUDFLARE_HOST = 'imagedelivery.net';
+import { localMedia, mediaEntry } from './localMedia';
 
 /**
  * Return an optimized version of an image URL.
@@ -20,25 +19,9 @@ const CLOUDFLARE_HOST = 'imagedelivery.net';
  * @param {number} [options.height]     — optional resize height (px)
  * @returns {string}
  */
-export function optimizeImageUrl(url, { quality = 60, width, height } = {}) {
+export function optimizeImageUrl(url, { width } = {}) {
   if (!url || typeof url !== 'string') return url || '';
-
-  // ── Cloudflare Images (imagedelivery.net/<account>/<id>/<variant>)
-  // Replace the variant with a flexible one: `w=<W>,q=<Q>`.
-  if (url.includes(CLOUDFLARE_HOST)) {
-    const parts = url.split('/');
-    if (parts.length >= 6) {
-      const variant = [];
-      if (width) variant.push(`w=${Math.round(width)}`);
-      variant.push(`q=${Math.round(quality)}`);
-      parts[parts.length - 1] = variant.join(',');
-      return parts.join('/');
-    }
-  }
-
-  // ── All other URLs: append quality param (best-effort)
-  const separator = url.includes('?') ? '&' : '?';
-  return `${url}${separator}quality=${encodeURIComponent(quality)}`;
+  return localMedia(url, width);
 }
 
 /**
@@ -47,5 +30,14 @@ export function optimizeImageUrl(url, { quality = 60, width, height } = {}) {
  */
 export function supportsResponsiveResize(url) {
   if (!url || typeof url !== 'string') return false;
-  return url.includes(CLOUDFLARE_HOST);
+  return Boolean(mediaEntry(url)?.variants?.length);
+}
+
+export function localImageVariants(url) {
+  return mediaEntry(url)?.variants || [];
+}
+
+export function localImageMetadata(url, selected) {
+  const entry = mediaEntry(url);
+  return entry?.variants?.find((variant) => variant.path === selected) || entry || {};
 }

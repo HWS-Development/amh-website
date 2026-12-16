@@ -19,9 +19,9 @@ import {
   useMotionValue,
   useSpring,
   useTransform,
-  useReducedMotion,
   AnimatePresence,
 } from "framer-motion";
+import { useSiteReducedMotion as useReducedMotion } from '@/lib/useSiteReducedMotion';
 
 /* ────────────────────────────────────────────────  MagneticButton  ─── */
 export function MagneticButton({

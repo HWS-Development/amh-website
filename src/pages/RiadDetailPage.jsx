@@ -1,39 +1,36 @@
-import React, { useEffect, useState, useMemo, useRef, useCallback } from "react";
-import { Swiper, SwiperSlide } from "swiper/react";
-import { Navigation, Pagination, Keyboard } from "swiper/modules";
-import "swiper/css";
-import "swiper/css/navigation";
-import "swiper/css/pagination";
+import React, { Suspense, lazy, useEffect, useState, useMemo, useRef, useCallback } from "react";
 
 import OptimizedImage from "@/components/ui/OptimizedImage";
-import { useParams, Link, useNavigate } from "react-router-dom";
-import { Helmet } from "react-helmet";
+import { Link } from "@/contexts/LanguageContext";
 import {
   ArrowLeft, Star, MapPin, Check, Phone, Mail, Globe,
-  ChevronRight, Sparkles, X, Wifi, Waves, Bath, Sun, Wind, Users,
+  ChevronRight, Sparkles, Wifi, Waves, Bath, Sun, Wind, Users,
   Utensils, Tv, Coffee, Car, Key, Thermometer, Heart, Baby,
   Accessibility, Dumbbell, ParkingCircle, BedDouble, Shirt, PawPrint,
   CigaretteOff, Snowflake, ConciergeBell, Plane, Lock,
-  ChevronDown, BookOpen, ExternalLink,
+  ChevronDown, BookOpen, ExternalLink, Pause, Play,
 } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-
 import { useLanguage } from "@/contexts/LanguageContext";
-import { useToast } from "@/components/ui/use-toast";
 import { getTelephoneHref, getTranslated } from "@/lib/utils";
 import { trackRiadContactClick } from "@/lib/riadContactTracking";
-import { optimizeImageUrl } from "@/lib/imageUtils";
-import { buildPropertyDetailHref, usePartnerHotelById, usePartnerHotels, extractCentraHotelId, idToLabel, slugifyPropertyName } from "@/lib/partnerHotelsApi";
-import { usePartnerCatalogs } from "@/lib/partnerCatalogsApi";
+import { localImageMetadata, localImageVariants, optimizeImageUrl } from "@/lib/imageUtils";
+import { heroPortraitMedia } from '@/lib/criticalMedia';
+import { useSiteReducedMotion } from '@/lib/useSiteReducedMotion';
+import { idToLabel } from "@/lib/partnerHotelsApi";
+import { withBookingLanguage } from '@/lib/simpleBooking';
+import { trackBookingHandoff } from '@/lib/bookingTracking';
 import { formatInternationalAddress, mapPartnerHotelToRiad } from "@/lib/partnerHotelTransform";
-import BackToTopButton from "@/components/BackToTopButton";
 import GooglePlaceMap from "@/components/GooglePlaceMap";
 import NotFoundPage from "@/pages/NotFoundPage";
 
-gsap.registerPlugin(ScrollTrigger);
+const PHOTO_CONTROLS = {
+  fr: ['Photo précédente', 'Photo suivante', 'Mettre le diaporama en pause', 'Reprendre le diaporama'],
+  en: ['Previous photo', 'Next photo', 'Pause slideshow', 'Resume slideshow'],
+  es: ['Foto anterior', 'Foto siguiente', 'Pausar la presentación', 'Reanudar la presentación'],
+};
+const SLIDE_INTERVAL = 5500;
 
 const getAmenityIcon = (label = "") => {
   const text = label.toLowerCase();
@@ -100,81 +97,40 @@ const buildGoogleMapsPlaceQuery = ({ hotelName, street, neighborhood, city, coun
   return position ? `${position[0]},${position[1]}` : "";
 };
 
-const CENTRA_HOTEL_ID_PATTERN = /^HT-[A-Z0-9]+$/i;
-const HOTEL_ID_PATTERN = /^(?:HT-[A-Z0-9]+|[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/i;
-
 const getHotelRouteId = (hotel) =>
   hotel?.id ||
   hotel?.hotel_id ||
   hotel?.hotelId ||
-  extractCentraHotelId(hotel?.image_urls || hotel?.imageUrls) ||
+  hotel?.publicDetailKey ||
   null;
 
-const getHotelPropertyTypeId = (hotel) =>
-  hotel?.property_type_id || hotel?.propertyTypeId || null;
+const photoSrcSet = (url, portrait = false) => localImageVariants(url)
+  .filter(({ width }) => !portrait || width <= 768)
+  .map(({ path, width }) => `${path} ${width}w`).join(', ') || undefined;
 
-const hotelMatchesSlug = (hotel, slug) =>
-  Boolean(slug && hotel?.hotelName && slugifyPropertyName(hotel.hotelName) === slug);
+const avifSrcSet = (portrait) => portrait?.avif ? `${portrait.avif.src} ${portrait.avif.width}w` : undefined;
 
-const GalleryModal = ({ open, images, startIndex, onClose }) => {
-  if (!open) return null;
+function setHeroPhoto(element, url, portrait) {
+  const options = photoSrcSet(url);
+  const mobile = element.previousElementSibling;
+  const avif = mobile?.previousElementSibling;
+  if (avif?.type === 'image/avif') {
+    const source = portrait?.source === url ? avifSrcSet(portrait) : undefined;
+    if (source) avif.srcset = source;
+    else avif.removeAttribute('srcset');
+  }
+  const mobileSource = portrait?.source === url ? `${portrait.src} ${portrait.width}w` : photoSrcSet(url, true);
+  if (mobile?.tagName === 'SOURCE') {
+    if (mobileSource) mobile.srcset = mobileSource;
+    else mobile.removeAttribute('srcset');
+  }
+  if (options) element.srcset = options;
+  else element.removeAttribute('srcset');
+  element.src = optimizeImageUrl(url);
+}
 
-  return (
-    <div className="fixed inset-0 z-[9999] bg-black flex flex-col">
-      <button
-        type="button"
-        onClick={onClose}
-        className="absolute top-5 right-5 z-10 w-12 h-12 flex items-center justify-center text-white/50 hover:text-white transition-colors"
-        aria-label="Close"
-      >
-        <X className="w-7 h-7" />
-      </button>
 
-      <div className="flex-1 min-h-0">
-        <Swiper
-          modules={[Navigation, Pagination, Keyboard]}
-          navigation
-          pagination={{ type: "fraction" }}
-          keyboard={{ enabled: true }}
-          initialSlide={startIndex}
-          className="w-full h-full riad-gallery-swiper"
-          style={{ "--swiper-navigation-color": "#bf673e", "--swiper-pagination-color": "#bf673e" }}
-        >
-          {images.map((url, index) => (
-            <SwiperSlide key={`${url}-${index}`}>
-              <div className="w-full h-full flex items-center justify-center">
-                <OptimizedImage
-                  src={url}
-                  alt={`Photo ${index + 1}`}
-                  className="w-full h-full object-contain select-none"
-                  draggable={false}
-                />
-              </div>
-            </SwiperSlide>
-          ))}
-        </Swiper>
-      </div>
-      <style>{`
-        .riad-gallery-swiper .swiper-button-next,
-        .riad-gallery-swiper .swiper-button-prev {
-          color: #bf673e;
-          opacity: 0.7;
-          transition: opacity 0.4s;
-        }
-        .riad-gallery-swiper .swiper-button-next:hover,
-        .riad-gallery-swiper .swiper-button-prev:hover { opacity: 1; }
-        .riad-gallery-swiper .swiper-button-next::after,
-        .riad-gallery-swiper .swiper-button-prev::after { font-size: 14px; font-weight: 700; }
-        .riad-gallery-swiper .swiper-pagination {
-          color: #bf673e;
-          font-family: 'Montserrat', sans-serif;
-          font-size: 13px;
-          letter-spacing: 0.15em;
-        }
-      `}</style>
-    </div>
-  );
-};
+const GalleryModal = lazy(() => import('@/components/RiadGallery.jsx'));
 
 const StarRow = ({ count = 5, filled = 5 }) => (
   <div className="flex gap-0.5">
@@ -200,54 +156,6 @@ const SectionEyebrow = ({ label }) => (
     <span className="h-px flex-1 bg-brand-action/10" />
   </div>
 );
-
-const MetricItem = ({ value, suffix = "", label, icon: Icon, delay = 0, isDecimal = false }) => {
-  const numberRef = useRef(null);
-  const itemRef = useRef(null);
-
-  useEffect(() => {
-    if (!numberRef.current) return;
-    const obj = { val: 0 };
-    gsap.to(obj, {
-      val: value,
-      duration: 2.4,
-      ease: "power3.out",
-      delay,
-      scrollTrigger: {
-        trigger: itemRef.current,
-        start: "top 85%",
-        once: true,
-      },
-      onUpdate: () => {
-        if (!numberRef.current) return;
-        numberRef.current.textContent = isDecimal
-          ? obj.val.toFixed(1) + suffix
-          : Math.round(obj.val) + suffix;
-      },
-    });
-  }, [value, suffix, delay, isDecimal]);
-
-  return (
-    <div ref={itemRef} className="flex flex-col items-center justify-center">
-      {Icon && (
-        <div className="mb-5 md:mb-6">
-          <Icon className="w-[18px] h-[18px] md:w-5 md:h-5 text-brand-action/50" strokeWidth={1.2} />
-        </div>
-      )}
-      <span
-        ref={numberRef}
-        className="font-display text-[3rem] md:text-[4.5rem] text-brand-ink leading-none tracking-tight"
-      >
-        0{suffix}
-      </span>
-      {label && (
-        <span className="font-montserrat text-[0.5rem] md:text-[0.55rem] uppercase tracking-[0.35em] text-brand-ink/40 mt-4 md:mt-5 block font-medium">
-          {label}
-        </span>
-      )}
-    </div>
-  );
-};
 
 const normalizePartnerHotel = (hotel, language, catalogs) => {
   if (!hotel) return null;
@@ -286,131 +194,26 @@ const normalizePartnerHotel = (hotel, language, catalogs) => {
 };
 
 const RiadDetailPage = () => {
-  const { propertyType: routePropertyType, slug, id, legacySlug } = useParams();
-  const navigate = useNavigate();
-  const { t, currentLanguage } = useLanguage();
-  const { toast } = useToast();
-
-  const routeSlug = legacySlug || slug || id || "";
-  const normalizedRouteSlug = slugifyPropertyName(routeSlug);
-  const routeHotelId = id || (HOTEL_ID_PATTERN.test(routeSlug) ? routeSlug : null);
-
-  const [riad, setRiad] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const { t, currentLanguage, page, catalogs } = useLanguage();
+  const source = page?.group.data;
+  const riad = useMemo(() => normalizePartnerHotel(source, currentLanguage, catalogs), [source, currentLanguage, catalogs]);
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [photoIdx, setPhotoIdx] = useState(0);
+  const [rotationOff, setRotationOff] = useState(false);
+  const [heroReady, setHeroReady] = useState(false);
+  const reduce = useSiteReducedMotion();
+  const [previous, next, pause, resume] = PHOTO_CONTROLS[currentLanguage];
   
   const imgLayerA = useRef(null);
   const imgLayerB = useRef(null);
   const activeLayer = useRef("A");
+  const requestId = useRef(0);
+  const requestedIndex = useRef(0);
+  const transition = useRef(null);
   const progressBarRef = useRef(null);
   const carouselRef = useRef(null);
-  const infoCardRef = useRef(null);
-  const pageRef = useRef(null);
-  const mapSectionRef = useRef(null);
-  const mapParallaxRef = useRef(null);
-  const ctaRef = useRef(null);
-  const heroContentRef = useRef(null);
-  const heroMetaRef = useRef(null);
-  const websiteIconRef = useRef(null);
   const trackedRiadViewRef = useRef(null);
-
-  // Listing fallback — used when the detail endpoint fails (e.g. Centra 403/500).
-  const { data: hotelList, isLoading: listLoading } = usePartnerHotels();
-  const matchedHotel = useMemo(() => {
-    if (!Array.isArray(hotelList)) return null;
-
-    if (routeHotelId) {
-      const byId = hotelList.find((hotel) =>
-        String(getHotelRouteId(hotel)) === String(routeHotelId) ||
-        extractCentraHotelId(hotel?.image_urls || hotel?.imageUrls) === routeHotelId
-      );
-      if (byId) return byId;
-    }
-
-    const normalizedPropertyType = slugifyPropertyName(routePropertyType);
-    const matchingType = normalizedPropertyType
-      ? hotelList.find((hotel) =>
-          slugifyPropertyName(getHotelPropertyTypeId(hotel)) === normalizedPropertyType &&
-          hotelMatchesSlug(hotel, normalizedRouteSlug)
-        )
-      : null;
-
-    return matchingType || hotelList.find(
-      (hotel) => hotelMatchesSlug(hotel, normalizedRouteSlug)
-    ) || null;
-  }, [hotelList, routeHotelId, normalizedRouteSlug, routePropertyType]);
-  const resolvedHotelId = getHotelRouteId(matchedHotel) || routeHotelId;
-  const listedCentraHotelId = extractCentraHotelId(matchedHotel?.image_urls || matchedHotel?.imageUrls);
-  const waitForHotelList = listLoading && routeHotelId && !CENTRA_HOTEL_ID_PATTERN.test(routeHotelId);
-  const detailHotelId = listedCentraHotelId || (waitForHotelList ? null : resolvedHotelId);
-
-  const { data: hotelData, error: hotelError, isLoading: hotelLoading } = usePartnerHotelById(detailHotelId);
-  const { data: partnerCatalogs } = usePartnerCatalogs();
-
-  const fallbackHotel = useMemo(() => {
-    if (matchedHotel) return matchedHotel;
-    if (!Array.isArray(hotelList) || !resolvedHotelId) return null;
-    return hotelList.find(
-      (h) =>
-        h?.id === resolvedHotelId ||
-        h?.hotel_id === resolvedHotelId ||
-        h?.hotelId === resolvedHotelId ||
-        extractCentraHotelId(h?.image_urls) === resolvedHotelId
-    ) || null;
-  }, [hotelList, matchedHotel, resolvedHotelId]);
-
-  useEffect(() => {
-    if (!matchedHotel || !hotelData?.hotelName) return;
-    const canonicalHotelName = hotelData.hotelName;
-    const canonicalPropertyType = getHotelPropertyTypeId(hotelData) || getHotelPropertyTypeId(matchedHotel);
-    const canonicalHref = buildPropertyDetailHref(canonicalPropertyType, canonicalHotelName);
-    const currentHref = legacySlug ? `/riad/${id}/${legacySlug}` : `/${routePropertyType}/${slug}`;
-    if (canonicalHref && canonicalHref !== currentHref) {
-      navigate(canonicalHref, { replace: true });
-    }
-  }, [hotelData, id, legacySlug, matchedHotel, navigate, routePropertyType, slug, currentLanguage]);
-
-  useEffect(() => {
-    const applyHotel = (sourceHotel) => {
-      setLoading(true);
-      setRiad(normalizePartnerHotel(sourceHotel, currentLanguage, partnerCatalogs));
-      setLoading(false);
-    };
-
-    if (!resolvedHotelId) {
-      if (fallbackHotel && !listLoading) {
-        applyHotel(fallbackHotel);
-      } else if (listLoading) {
-        setLoading(true);
-      } else {
-        toast({ variant: "destructive", title: "Error", description: "Could not fetch riad details." });
-        setRiad(null);
-        setLoading(false);
-      }
-      return;
-    }
-
-    // Prefer fresh detail data; fall back to listing entry on error.
-    if (hotelData) {
-      applyHotel(fallbackHotel ? {
-        ...fallbackHotel,
-        ...hotelData,
-        id: fallbackHotel.id || hotelData.id,
-      } : hotelData);
-    } else if (hotelError && fallbackHotel) {
-      console.warn("[RiadDetailPage] Detail fetch failed — falling back to listing data.", hotelError);
-      applyHotel(fallbackHotel);
-    } else if (hotelError && !listLoading) {
-      // Detail failed and listing has no match either.
-      toast({ variant: "destructive", title: "Error", description: "Could not fetch riad details." });
-      setRiad(null);
-      setLoading(false);
-    } else if (hotelLoading || listLoading) {
-      setLoading(true);
-    }
-  }, [hotelData, hotelError, hotelLoading, fallbackHotel, listLoading, resolvedHotelId, currentLanguage, partnerCatalogs, toast]);
 
   const hotelName = riad ? getTranslated(riad.hotelName, currentLanguage) : "";
   const description = riad ? getTranslated(riad.description, currentLanguage) : "";
@@ -418,7 +221,7 @@ const RiadDetailPage = () => {
   const city = riad?.city || "";
   const neighborhood = riad?.neighborhood || "";
   const propertyType = riad?.propertyType || (riad?.property_type_id ? idToLabel(riad.property_type_id) : "");
-  const analyticsRiadId = riad ? (getHotelRouteId(riad) || resolvedHotelId) : null;
+  const analyticsRiadId = riad ? getHotelRouteId(riad) : null;
 
   useEffect(() => {
     if (!analyticsRiadId || !hotelName || trackedRiadViewRef.current === analyticsRiadId) return;
@@ -453,6 +256,7 @@ const RiadDetailPage = () => {
     ? (riad.bookingConditions || (riad.booking_condition_ids || []).map(idToLabel))
     : [];
   const position = riad && riad.latitude && riad.longitude ? [riad.latitude, riad.longitude] : null;
+  const heroPortrait = source?.coverPortrait?.source === images[0] ? source?.coverPortrait : undefined;
   const ratingNum = riad ? (parseFloat(riad.rating_avg) || 0) : 0;
   const ratingFull = Math.round(ratingNum);
   const extraInfo = riad ? getTranslated(riad.extra_info, currentLanguage) : "";
@@ -488,234 +292,77 @@ const RiadDetailPage = () => {
   const phoneNumber = telephoneHref?.slice('tel:'.length) || null;
   const email = riad?.email || null;
   const website = riad?.website || null;
-  const beLink = riad?.beLink || null;
+  const beLink = withBookingLanguage(riad?.beLink || riad?.simple_booking_link, currentLanguage);
   const whatsappNumber = riad?.whatsappNumber || null;
 
-  const hasMetrics = riad?.rating_avg || riad?.reviews_count || amenities.length > 0 || images.length > 1;
-
-  const animateSlide = useCallback((newIdx, dir) => {
+  const animateSlide = useCallback(async (newIdx, dir) => {
     const enterLayer = activeLayer.current === "A" ? imgLayerB : imgLayerA;
     const exitLayer = activeLayer.current === "A" ? imgLayerA : imgLayerB;
     if (!enterLayer.current || !exitLayer.current) return;
-
-    enterLayer.current.src = optimizeImageUrl(images[newIdx], { quality: 60 });
-    enterLayer.current.alt = `${hotelName} ${newIdx + 1}`;
-    enterLayer.current.style.zIndex = 2;
-    exitLayer.current.style.zIndex = 1;
-
-    const tl = gsap.timeline();
-    tl.fromTo(enterLayer.current,
-      {
-        opacity: 0,
-        scale: 1.08,
-        x: dir > 0 ? 80 : -80,
-        filter: "blur(12px)",
-      },
-      {
-        opacity: 1,
-        scale: 1,
-        x: 0,
-        filter: "blur(0px)",
-        duration: 1.1,
-        ease: "power2.out",
-      },
-      0
-    );
-    tl.to(exitLayer.current,
-      {
-        opacity: 0,
-        scale: 1.03,
-        x: dir > 0 ? -60 : 60,
-        filter: "blur(8px)",
-        duration: 0.9,
-        ease: "power2.out",
-      },
-      0
-    );
-    activeLayer.current = activeLayer.current === "A" ? "B" : "A";
-    if (progressBarRef.current) {
-      gsap.fromTo(progressBarRef.current, { scaleX: 0 }, { scaleX: 1, duration: 5.4, ease: "none" });
+    const enter = enterLayer.current;
+    const exit = exitLayer.current;
+    const id = ++requestId.current;
+    requestedIndex.current = newIdx;
+    // Keep the current photograph in place until the selected one decodes.
+    setHeroPhoto(enter, images[newIdx], heroPortrait);
+    try { await enter.decode(); } catch {
+      if (id === requestId.current) requestedIndex.current = photoIdx;
+      return;
     }
-  }, [images, hotelName]);
-
-  useEffect(() => {
-    if (images.length === 0) return;
-    if (imgLayerA.current) {
-      imgLayerA.current.src = optimizeImageUrl(images[0], { quality: 60 });
-      imgLayerA.current.alt = `${hotelName} 1`;
-      imgLayerA.current.style.opacity = 1;
-      imgLayerA.current.style.zIndex = 2;
+    if (id !== requestId.current || !enter.isConnected) return;
+    transition.current?.forEach((animation) => animation.cancel());
+    enter.alt = `${hotelName} ${newIdx + 1}`;
+    exit.alt = '';
+    enter.style.opacity = '1';
+    exit.style.opacity = '0';
+    enter.style.zIndex = '1';
+    exit.style.zIndex = '0';
+    if (!reduce && enter.animate) {
+      const options = { duration: 650, easing: 'cubic-bezier(.22,1,.36,1)' };
+      transition.current = [
+        enter.animate([{ opacity: 0, transform: `translateX(${dir * 24}px) scale(1.04)` }, { opacity: 1, transform: 'none' }], options),
+        exit.animate([{ opacity: 1 }, { opacity: 0 }], options),
+      ];
     }
-    if (imgLayerB.current) {
-      imgLayerB.current.style.opacity = 0;
-      imgLayerB.current.style.zIndex = 1;
-    }
-    activeLayer.current = "A";
-    if (progressBarRef.current) {
-      gsap.fromTo(progressBarRef.current, { scaleX: 0 }, { scaleX: 1, duration: 5.4, ease: "none" });
-    }
-  }, [images, hotelName]);
-
-  /* ─── Hero entrance sequence ─── */
-  useEffect(() => {
-    if (loading || !riad) return;
-
-    const ctx = gsap.context(() => {
-      if (heroContentRef.current) {
-        gsap.fromTo(heroContentRef.current,
-          { opacity: 0, y: 30 },
-          { opacity: 1, y: 0, duration: 1.2, ease: "power3.out", delay: 0.3 }
-        );
-      }
-      if (heroMetaRef.current) {
-        gsap.fromTo(heroMetaRef.current,
-          { opacity: 0, y: 20 },
-          { opacity: 1, y: 0, duration: 0.8, ease: "power3.out", delay: 0.6 }
-        );
-      }
-    });
-
-    return () => ctx.revert();
-  }, [loading, riad]);
-
-  /* ─── Advanced GSAP ScrollTrigger Animations ─── */
-  useEffect(() => {
-    if (loading || !riad) return;
-
-    const ctx = gsap.context(() => {
-      if (carouselRef.current) {
-        gsap.to(carouselRef.current, {
-          y: 60,
-          scale: 1.03,
-          ease: "none",
-          scrollTrigger: {
-            trigger: carouselRef.current,
-            start: "top top",
-            end: "bottom top+=300",
-            scrub: 2,
-          },
-        });
-      }
-
-      if (infoCardRef.current) {
-        gsap.from(infoCardRef.current, {
-          opacity: 0,
-          x: 80,
-          duration: 1.2,
-          ease: "power4.out",
-          scrollTrigger: {
-            trigger: infoCardRef.current,
-            start: "top 80%",
-            once: true,
-          },
-        });
-      }
-
-      if (mapSectionRef.current) {
-        const addressCard = mapSectionRef.current.querySelector("[data-address-card]");
-        const mapEl = mapSectionRef.current.querySelector("[data-map-container]");
-
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: mapSectionRef.current,
-            start: "top 80%",
-            once: true,
-          },
-        });
-
-        if (addressCard) {
-          tl.from(addressCard, { opacity: 0, x: -60, duration: 0.8, ease: "power3.out" });
-        }
-        if (mapEl) {
-          tl.from(mapEl, { opacity: 0, y: 40, scale: 0.97, duration: 1, ease: "power4.out" }, "-=0.3");
-        }
-
-        const mapParallaxEl = mapSectionRef.current.querySelector("[data-map-parallax]");
-        if (mapParallaxEl) {
-          gsap.to(mapParallaxEl, {
-            y: 30,
-            ease: "none",
-            scrollTrigger: {
-              trigger: mapSectionRef.current,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 1.5,
-            },
-          });
-        }
-      }
-
-      if (mapParallaxRef.current) {
-        gsap.to(mapParallaxRef.current, {
-          y: -40,
-          ease: "none",
-          scrollTrigger: {
-            trigger: mapSectionRef.current,
-            start: "top bottom",
-            end: "bottom top",
-            scrub: 2,
-          },
-        });
-      }
-
-      const thumbStrip = carouselRef.current?.querySelector("[data-thumb-strip]");
-      if (thumbStrip) {
-        gsap.from(thumbStrip.children, {
-          opacity: 0,
-          y: 20,
-          duration: 0.6,
-          stagger: 0.06,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: thumbStrip,
-            start: "top 85%",
-            once: true,
-          },
-        });
-      }
-    }, pageRef);
-
-    return () => ctx.revert();
-  }, [loading, riad]);
+    activeLayer.current = activeLayer.current === 'A' ? 'B' : 'A';
+    setPhotoIdx(newIdx);
+  }, [images, hotelName, photoIdx, reduce, heroPortrait]);
 
   useEffect(() => {
-    if (!websiteIconRef.current) return;
-    gsap.to(websiteIconRef.current, {
-      y: -4,
-      duration: 2.2,
-      ease: "sine.inOut",
-      yoyo: true,
-      repeat: -1,
-    });
-  }, [loading, riad]);
-
-  useEffect(() => { setPhotoIdx(0); }, [images]);
+    if (imgLayerA.current?.complete && imgLayerA.current.naturalWidth > 0) setHeroReady(true);
+    return () => {
+      requestId.current++;
+      transition.current?.forEach((animation) => animation.cancel());
+    };
+  }, []);
 
   useEffect(() => {
-    if (images.length <= 1) return;
-    const intervalId = setInterval(() => {
-      setPhotoIdx((i) => {
-        const next = (i + 1) % images.length;
-        animateSlide(next, 1);
-        return next;
-      });
-    }, 5500);
-    return () => clearInterval(intervalId);
-  }, [images.length, animateSlide]);
+    const area = carouselRef.current;
+    if (!heroReady || !area || images.length <= 1 || reduce || rotationOff || galleryOpen || navigator.connection?.saveData || !('IntersectionObserver' in window)) return;
+    let timer;
+    let progress;
+    let onScreen = false;
+    const sync = () => {
+      clearTimeout(timer);
+      progress?.cancel();
+      if (!onScreen || document.visibilityState !== 'visible') return;
+      progress = progressBarRef.current?.animate?.([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: SLIDE_INTERVAL, fill: 'forwards' });
+      timer = setTimeout(() => animateSlide((photoIdx + 1) % images.length, 1), SLIDE_INTERVAL);
+    };
+    const observer = new IntersectionObserver(([entry]) => { onScreen = entry.intersectionRatio >= 0.5; sync(); }, { threshold: 0.5 });
+    observer.observe(area);
+    document.addEventListener('visibilitychange', sync);
+    return () => {
+      clearTimeout(timer);
+      progress?.cancel();
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', sync);
+    };
+  }, [animateSlide, galleryOpen, heroReady, images.length, photoIdx, reduce, rotationOff]);
 
-  const goNext = () => {
-    setPhotoIdx((i) => {
-      const next = (i + 1) % images.length;
-      animateSlide(next, 1);
-      return next;
-    });
-  };
-  const goPrev = () => {
-    setPhotoIdx((i) => {
-      const next = (i - 1 + images.length) % images.length;
-      animateSlide(next, -1);
-      return next;
-    });
+  const browse = (direction, index = (requestedIndex.current + direction + images.length) % images.length) => {
+    setRotationOff(true);
+    if (index !== photoIdx || index !== requestedIndex.current) animateSlide(index, direction);
   };
 
   const openGallery = (index) => {
@@ -723,64 +370,59 @@ const RiadDetailPage = () => {
     setGalleryOpen(true);
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-white flex flex-col items-center justify-center">
-        <div className="relative w-10 h-10">
-          <div className="absolute inset-0 border-2 border-brand-beige rounded-full" />
-          <div className="absolute inset-0 border-2 border-transparent border-t-brand-action rounded-full animate-spin" />
-        </div>
-        <span className="mt-5 text-xs text-brand-ink/40 font-montserrat tracking-[0.3em] uppercase">{t("loading")}</span>
-      </div>
-    );
-  }
-
   if (!riad) return <NotFoundPage />;
 
   return (
     <>
-      <Helmet>
-        <title>{hotelName} &middot; LA CENTRALE DES RIADS</title>
-        <meta name="description" content={description?.substring(0, 160)} />
-      </Helmet>
+      {galleryOpen && <Suspense fallback={<div className="fixed inset-0 z-[9999] grid place-items-center bg-black text-white" role="status">{t('loading')}</div>}>
+        <GalleryModal images={images} startIndex={activeImageIndex} onClose={() => setGalleryOpen(false)} />
+      </Suspense>}
 
-      <GalleryModal
-        open={galleryOpen}
-        images={images}
-        startIndex={activeImageIndex}
-        onClose={() => setGalleryOpen(false)}
-      />
+      <div className="relative bg-white font-montserrat min-h-screen overflow-hidden">
 
-      <div ref={pageRef} className="relative bg-white font-montserrat min-h-screen overflow-hidden">
-
-        <div ref={carouselRef} className="relative h-screen max-h-[700px] md:max-h-[800px] overflow-hidden bg-[#1d1d1b]">
-          {images.length === 0 && (
-            <div className="absolute inset-0 grid place-items-center bg-brand-beige p-20">
-              <img src="/images/logo_mgh.svg" alt="" className="h-48 w-48 object-contain opacity-30" />
-            </div>
+        <div ref={carouselRef} data-property-no-photo={images.length === 0 ? analyticsRiadId : undefined}
+          className={`relative overflow-hidden bg-[#1d1d1b] ${images.length ? 'h-screen max-h-[700px] md:max-h-[800px]' : 'h-[370px] md:h-[410px]'}`}>
+          {images.length > 0 && (
+            <picture data-perf-property-hero className="contents">
+              <source type="image/avif" media={heroPortraitMedia} srcSet={avifSrcSet(heroPortrait)} sizes="100vw" />
+              <source media={heroPortraitMedia} srcSet={heroPortrait ? `${heroPortrait.src} ${heroPortrait.width}w` : photoSrcSet(images[0], true)} sizes="100vw" />
+              <img
+              ref={imgLayerA}
+               className="absolute inset-0 w-full h-full object-cover"
+              src={optimizeImageUrl(images[0])}
+              srcSet={photoSrcSet(images[0])}
+              sizes="100vw"
+              width={localImageMetadata(images[0]).width}
+              height={localImageMetadata(images[0]).height}
+              alt={`${hotelName} 1`}
+              loading="eager"
+               fetchpriority="high"
+               onLoad={() => setHeroReady(true)}
+              />
+            </picture>
           )}
-          <img
-            ref={imgLayerA}
-            className="absolute inset-0 w-full h-full object-cover will-change-transform"
-            alt=""
-            loading="eager"
-            decoding="async"
-            fetchpriority="high"
-          />
-          <img
-            ref={imgLayerB}
-            className="absolute inset-0 w-full h-full object-cover will-change-transform"
-            alt=""
-            loading="lazy"
-            decoding="async"
-            style={{ opacity: 0 }}
-          />
+          {images.length > 1 && (
+            <picture className="contents">
+              <source type="image/avif" media={heroPortraitMedia} sizes="100vw" />
+              <source media={heroPortraitMedia} sizes="100vw" />
+              <img
+               ref={imgLayerB}
+               data-media-deferred="property-carousel"
+               className="absolute inset-0 w-full h-full object-cover"
+              sizes="100vw"
+              alt=""
+               fetchpriority="low"
+              decoding="async"
+              style={{ opacity: 0 }}
+              />
+            </picture>
+          )}
 
-          <div className="absolute inset-0 bg-gradient-to-t from-[#1d1d1b]/80 via-[#1d1d1b]/30 via-40% to-transparent pointer-events-none z-[1]" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#1d1d1b]/80 via-[#1d1d1b]/30 via-40% to-transparent pointer-events-none z-[2]" />
 
-          <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/40 to-transparent pointer-events-none z-[1]" />
+          <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/40 to-transparent pointer-events-none z-[2]" />
 
-          <div className="absolute inset-6 border border-white/10 pointer-events-none z-[1]" />
+          <div className="absolute inset-6 border border-white/10 pointer-events-none z-[2]" />
 
           {/* Back link — inside hero overlay */}
           <div className="absolute top-8 left-8 z-20">
@@ -793,14 +435,13 @@ const RiadDetailPage = () => {
             </Link>
           </div>
 
-          {/* Hero content — animated entrance */}
+          {/* Content remains visible from the first render. */}
           <div
-            ref={heroContentRef}
             className="absolute bottom-24 md:bottom-32 left-8 md:left-14 right-8 md:right-14 z-10"
           >
             <div className="max-w-3xl">
               {propertyType && (
-                <div className="flex items-center gap-3 mb-5" ref={heroMetaRef}>
+                <div className="flex items-center gap-3 mb-5">
                   <span className="h-px w-8 bg-brand-action" />
                   <span className="font-montserrat uppercase tracking-[0.45em] text-[0.6rem] text-brand-action font-semibold">
                     {propertyType}
@@ -818,6 +459,7 @@ const RiadDetailPage = () => {
                   </span>
                 </div>
               )}
+              {images.length === 0 && <p className="mt-3 text-sm text-white/75">{t('propertyPhotoNotProvided')}</p>}
             </div>
           </div>
 
@@ -825,7 +467,7 @@ const RiadDetailPage = () => {
           {images.length > 1 && (
             <div className="absolute bottom-8 md:bottom-12 left-8 md:left-14 right-8 md:right-14 flex items-center gap-4 text-white z-10">
               <span className="font-montserrat text-[0.65rem] tracking-[0.4em] text-brand-action font-medium">
-                {String(photoIdx + 1).padStart(2, "0")}
+                {photoIdx + 1}
               </span>
               <div className="flex-1 h-[1px] bg-white/15 relative overflow-hidden">
                 <span
@@ -835,8 +477,12 @@ const RiadDetailPage = () => {
                 />
               </div>
               <span className="font-montserrat text-[0.65rem] tracking-[0.4em] text-white/60">
-                {String(images.length).padStart(2, "0")}
+                {images.length}
               </span>
+              <button type="button" aria-label={rotationOff ? resume : pause} disabled={reduce} onClick={() => setRotationOff((value) => !value)}
+                className="absolute -right-2 bottom-4 grid h-11 w-11 place-items-center border border-white/10 bg-black/20 hover:bg-brand-action/80 disabled:invisible motion-reduce:invisible">
+                {rotationOff ? <Play className="h-4 w-4" aria-hidden /> : <Pause className="h-4 w-4" aria-hidden />}
+              </button>
             </div>
           )}
 
@@ -844,15 +490,15 @@ const RiadDetailPage = () => {
           {images.length > 1 && (
             <>
               <button
-                onClick={goPrev}
-                aria-label="Previous"
+                 type="button" onClick={() => browse(-1)}
+                 aria-label={previous}
                 className="group absolute left-6 top-1/2 -translate-y-1/2 z-10 w-14 h-14 flex items-center justify-center bg-black/20 backdrop-blur-sm border border-white/10 text-white/70 hover:text-white hover:bg-brand-action/80 hover:border-brand-action transition-all duration-500"
               >
                 <span className="text-2xl leading-none transition-transform duration-500 group-hover:-translate-x-0.5">&#8249;</span>
               </button>
               <button
-                onClick={goNext}
-                aria-label="Next"
+                 type="button" onClick={() => browse(1)}
+                 aria-label={next}
                 className="group absolute right-6 top-1/2 -translate-y-1/2 z-10 w-14 h-14 flex items-center justify-center bg-black/20 backdrop-blur-sm border border-white/10 text-white/70 hover:text-white hover:bg-brand-action/80 hover:border-brand-action transition-all duration-500"
               >
                 <span className="text-2xl leading-none transition-transform duration-500 group-hover:translate-x-0.5">&#8250;</span>
@@ -870,7 +516,7 @@ const RiadDetailPage = () => {
             <div className="hidden lg:block lg:col-span-1" />
 
             {/* ── Info Card ── */}
-            <div className="lg:col-span-5 relative pt-20 md:pt-24" ref={infoCardRef}>
+            <div className="lg:col-span-5 relative pt-20 md:pt-24">
               <div className="bg-white border border-brand-ink/5 shadow-xl relative flex flex-col overflow-hidden">
                 <div className="absolute top-4 left-4 w-4 h-4 border-t border-l border-brand-action/20 pointer-events-none z-10" />
                 <div className="absolute top-4 right-4 w-4 h-4 border-t border-r border-brand-action/20 pointer-events-none z-10" />
@@ -998,7 +644,7 @@ const RiadDetailPage = () => {
                         rel="noreferrer"
                         className="group w-full h-[52px] inline-flex items-center justify-center gap-3 px-6 bg-white border border-brand-ink/10 text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-brand-ink/70 hover:text-brand-ink hover:border-brand-action/40 hover:bg-white transition-all duration-500 font-montserrat"
                       >
-                        <Globe ref={websiteIconRef} className="w-3.5 h-3.5 text-brand-action shrink-0" />
+                           <Globe className="w-3.5 h-3.5 text-brand-action shrink-0 transition-transform group-hover:-translate-y-0.5" />
                         <span className="truncate">
                           {(() => { try { return new URL(normalizeExternalUrl(website)).hostname.replace(/^www\./, ''); } catch { return website; } })()}
                         </span>
@@ -1006,11 +652,14 @@ const RiadDetailPage = () => {
                       </a>
                     )}
 
-                    {(beLink || riad?.simple_booking_link || website) && (
+                    {(beLink || website) && (
                       <a
-                        href={beLink || riad?.simple_booking_link || normalizeExternalUrl(website)}
+                        href={beLink || normalizeExternalUrl(website)}
                         data-riad-contact="reserver"
-                        onClick={(event) => trackRiadContactClick(event, 'reserver', hotelName)}
+                        onClick={(event) => {
+                          trackRiadContactClick(event, 'reserver', hotelName);
+                          if (beLink) trackBookingHandoff({ surface: 'property_booking', locale: currentLanguage, destination: riad?.city_id });
+                        }}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="group w-full h-[52px] inline-flex items-center justify-center gap-3 bg-brand-action text-white px-6 text-[0.65rem] font-semibold uppercase tracking-[0.2em] hover:bg-brand-ink transition-all duration-500 font-montserrat"
@@ -1043,8 +692,7 @@ const RiadDetailPage = () => {
                         key={`thumb-${i}`}
                         onClick={() => {
                           const dir = i > photoIdx ? 1 : -1;
-                          animateSlide(i, dir);
-                          setPhotoIdx(i);
+                           browse(dir, i);
                         }}
                         aria-label={`Photo ${i + 1}`}
                         className={`relative group overflow-hidden transition-all duration-500 ${
@@ -1057,6 +705,8 @@ const RiadDetailPage = () => {
                           <OptimizedImage
                             src={src}
                             alt=""
+                            sizes="(min-width: 1024px) 230px, 44vw"
+                            fetchPriority="low"
                             className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110"
                           />
                         </div>
@@ -1064,13 +714,16 @@ const RiadDetailPage = () => {
                           <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-brand-action shadow-sm" />
                         )}
                         <span className="absolute bottom-2 left-2 font-montserrat text-[0.5rem] font-bold text-white/90 drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]">
-                          {String(i + 1).padStart(2, "0")}
+                          {i + 1}
                         </span>
                       </button>
                     ))}
                     {images.length > 6 && (
                       <button
+                        type="button"
                         onClick={() => openGallery(0)}
+                        aria-haspopup="dialog"
+                        aria-label={`${t('gallery')} : +${images.length - 6}`}
                         className="relative aspect-[4/3] overflow-hidden bg-brand-ink group cursor-pointer transition-all duration-500 hover:scale-[1.02]"
                       >
                         <div className="absolute inset-0 bg-gradient-to-br from-brand-action/10 to-brand-ink/90 flex items-center justify-center">
@@ -1091,10 +744,9 @@ const RiadDetailPage = () => {
 
           {/* ═══════ Address + Map Section ═══════ */}
           {mapPlaceQuery && (
-            <div ref={mapSectionRef} className="mt-24 md:mt-32 relative overflow-hidden">
-              {/* Full-bleed warm background layer (parallax) */}
+            <div className="amh-editorial-entry mt-24 md:mt-32 relative overflow-hidden">
+              {/* Full-bleed warm background layer */}
               <div
-                ref={mapParallaxRef}
                 className="absolute inset-0 bg-gradient-to-b from-brand-beige/30 via-white to-brand-beige/20 -mx-6 md:-mx-12 lg:-mx-16"
               />
 
@@ -1201,7 +853,6 @@ const RiadDetailPage = () => {
           <FaWhatsapp className="w-7 h-7" />
         </a>
       )}
-      <BackToTopButton />
     </>
   );
 };

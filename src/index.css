@@ -1,3 +1,4 @@
+@import '../dist-ssr/critical-fonts.css';
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -361,6 +362,65 @@
   ::-webkit-scrollbar-thumb:hover {
     background: rgba(29, 29, 27, 0.25);
   }
+}
+
+/* Progressive editorial motion; touch, reduced motion and browsers without
+   view timelines retain the complete static scene. Never hide the content. */
+@supports (animation-timeline: view()) {
+  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    .amh-editorial-entry {
+      animation: amh-editorial-entry linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+    .amh-editorial-entry:focus-within { animation: none; }
+    @keyframes amh-editorial-entry {
+      from { transform: translateY(16px); }
+      to { transform: none; }
+    }
+  }
+}
+
+/* The privacy decision is an immediate control, not an editorial entrance. */
+html.show--consent #cc-main .cm { transition-duration: 0s; }
+
+/* The old generated footer is a fallback when the site footer isn't present. */
+[data-hws-cookie-footer][hidden] { display: none; }
+body:has([data-amh-cookie-settings]) > [data-hws-cookie-footer] { display: none; }
+
+/* Match the terracotta header without giving Accept and Reject different
+   visual weight. Dark ink on this background keeps AA text contrast. */
+#cc-main {
+  --cc-z-index: 12000;
+  --cc-btn-primary-bg: theme('colors.brand-action');
+  --cc-btn-primary-border-color: var(--cc-btn-primary-bg);
+  --cc-btn-primary-color: #12100e;
+  --cc-btn-primary-hover-bg: #d28460;
+  --cc-btn-primary-hover-border-color: #d28460;
+  --cc-btn-primary-hover-color: #12100e;
+}
+
+/* Reserve a visible badge position alongside privacy UI, without letting the
+   booking link overlap any consent choice or modifying the consent logic. */
+@media (max-width: 767px) {
+  #cc-main .cm.cm--bottom { bottom: var(--amh-badge-reserve); }
+  #cc-main .pm.pm--box { height: calc(100dvh - var(--amh-badge-reserve)); bottom: var(--amh-badge-reserve); }
+}
+@media (min-width: 768px) {
+  #cc-main .cm.cm--left { left: calc(var(--amh-badge-inline) + var(--amh-badge-size) + 16px); }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  #cc-main .pm.pm--box { left: calc(50% + 50px); max-width: calc(100% - 148px); }
+}
+#cc-main .pm__footer .pm__btn {
+  background-color: var(--cc-btn-primary-bg);
+  border-color: var(--cc-btn-primary-border-color);
+  color: var(--cc-btn-primary-color);
+}
+#cc-main .pm__footer .pm__btn:hover {
+  background-color: var(--cc-btn-primary-hover-bg);
+  border-color: var(--cc-btn-primary-hover-border-color);
+  color: var(--cc-btn-primary-hover-color);
 }
 
 /* ── Reduced motion — disable all decorative animations ── */

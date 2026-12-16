@@ -93,7 +93,8 @@ const AmenitiesModal = ({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-8"
+      className="amh-amenities-panel fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-8"
+      data-badge-panel
       role="dialog"
       aria-modal="true"
       aria-labelledby="amenities-modal-title"

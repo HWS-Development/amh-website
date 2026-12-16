@@ -1,6 +1,7 @@
 import React from "react";
-import { Link } from "react-router-dom";
-import { motion, useReducedMotion } from "framer-motion";
+import { Link } from "@/contexts/LanguageContext";
+import { motion } from "framer-motion";
+import { useSiteReducedMotion as useReducedMotion } from '@/lib/useSiteReducedMotion';
 import { useMghDestinations } from "@/lib/mghApi";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { ArrowUpRight, Loader2, MapPin } from "lucide-react";
@@ -93,7 +94,7 @@ export default function FeaturedDestinations() {
                         {/* Top-left numeral with hairline */}
                         <div className="absolute top-5 left-5 right-5 flex items-start justify-between">
                           <span className="font-display italic text-white/95 text-2xl tracking-tight drop-shadow-[0_2px_8px_rgba(0,0,0,0.4)]">
-                            {String(index + 1).padStart(2, "0")}
+                            {index + 1}
                           </span>
                           <span className="flex items-center gap-1 text-white/70 text-[0.6rem] font-montserrat uppercase tracking-[0.24em]">
                             <MapPin className="w-3 h-3" />
