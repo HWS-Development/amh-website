@@ -73,10 +73,11 @@ async function limitedPhotoAttempt(url) {
   } catch (error) { return { status: error?.name === 'TimeoutError' ? 'timeout' : 'temporary' }; }
 }
 
-async function photoDecoder(buffer) {
-  const original = () => sharp(buffer, { limitInputPixels: IMAGE_PIXEL_LIMIT, failOn: 'warning' });
+async function photoDecoder(buffer, recoverJpegScanWarning = false) {
+  const original = () => sharp(buffer, { limitInputPixels: IMAGE_PIXEL_LIMIT, failOn: recoverJpegScanWarning ? 'error' : 'warning' });
   const meta = await original().metadata();
-  if (meta.format !== 'heif' || meta.compression !== 'hevc') return { decoder: () => original().rotate(), codec: '' };
+  if (recoverJpegScanWarning && meta.format !== 'jpeg') throw new Error('JPEG recovery requires a JPEG source');
+  if (meta.format !== 'heif' || meta.compression !== 'hevc') return { decoder: () => original().rotate(), codec: recoverJpegScanWarning ? ':jpeg-scan-recovery' : '' };
   // Sharp's portable binaries support AVIF but not HEVC. Decode the validated
   // HEIC into pixels only on the build machine; still publish ordinary WebP.
   if (!(meta.width > 0 && meta.height > 0 && meta.width * meta.height <= IMAGE_PIXEL_LIMIT)) throw new Error('Large HEIC');
@@ -84,6 +85,21 @@ async function photoDecoder(buffer) {
   const { width, height, data } = await decode({ buffer });
   if (!(width > 0 && height > 0 && width * height <= IMAGE_PIXEL_LIMIT && data.length === width * height * 4)) throw new Error('Invalid HEIC pixels');
   return { decoder: () => sharp(Buffer.from(data.buffer, data.byteOffset, data.byteLength), { raw: { width, height, channels: 4 } }), codec: ':hevc-wasm' };
+}
+
+export async function preparePhoto(buffer) {
+  const encode = (decoded) => decoded.decoder().resize({ width: 1280, height: 1600, fit: 'inside', withoutEnlargement: true })
+    .webp({ quality: 78 }).toBuffer({ resolveWithObject: true });
+  let decoded = await photoDecoder(buffer);
+  try { return { ...decoded, ...await encode(decoded) }; }
+  catch (error) {
+    // Two published JPEG originals contain a non-standard sequential SOS
+    // header. libjpeg can decode them: retry this exact warning only, still
+    // rejecting actual errors and enforcing the same dimensions/byte limits.
+    if (!/^VipsJpeg: Invalid SOS parameters for sequential JPEG\s*$/.test(error.message)) throw error;
+    decoded = await photoDecoder(buffer, true);
+    return { ...decoded, ...await encode(decoded) };
+  }
 }
 
 async function writeAtomic(file, value) {
@@ -136,9 +152,8 @@ export async function prepareCatalogPhotos(source, { outputDir, scope = 'all', c
       return null;
     }
     try {
-      const { decoder, codec } = await photoDecoder(fetched.body);
+      const { decoder, codec, data, info } = await preparePhoto(fetched.body);
       const stem = createHash('sha256').update(RECIPE + codec).update(fetched.body).digest('hex').slice(0, 20);
-      const { data, info } = await decoder().resize({ width: 1280, height: 1600, fit: 'inside', withoutEnlargement: true }).webp({ quality: 78 }).toBuffer({ resolveWithObject: true });
       const path = `${CATALOG_PHOTO_DIR}/${stem}-${info.width}x${info.height}.webp`;
       for (const width of CATALOG_PHOTO_WIDTHS.filter((width) => width < info.width)) {
         const variant = await decoder().resize({ width, withoutEnlargement: true }).webp({ quality: 73 }).toBuffer();

@@ -2,6 +2,10 @@
 
 ## Vérification avant commit — 16 décembre 2026
 
+### Correctif du build à froid
+
+Le premier build sans cache a relevé deux JPEG Centra avec `VipsJpeg: Invalid SOS parameters for sequential JPEG`. Le traitement reprend uniquement cet avertissement précis avec le décodeur JPEG, garde les limites d’entrée et refuse toujours les erreurs réelles. Les deux sources se convertissent et les WebP produits sont décodés par le contrôle médias. Une fixture JPEG reproduit ce cas ; un contenu non image reste refusé. `npm run build` dans le checkout propre et `npm test` passent désormais : **27 tests, 798 routes, 8 089 médias, aucune anomalie**. Le workflow conserve FTPS/LWS et ajoute uniquement la restauration/sauvegarde du cache des dérivés, qui ne contient aucun identifiant de connexion.
+
 `npm test`, `npm run build`, `npm run seo:lws`, `AMH_TEST_WEBKIT=1 AMH_QA_PORT=4191 AMH_QA_LABEL=release-20261216 npm run seo:browser` ont réussi : **26 tests Node**, **34 scénarios PHP**, **44 scénarios Chromium/WebKit**, **798 routes**, **703 indexables**, **858 documents SEO** et **8 089 médias sans anomalie**. Sur le build de production `dist/`, les suites `qa:entry-header`, `qa:mobile`, `qa:filtres`, `qa:badge` et `qa:home-mobile` réussissent également. Les transferts de réservation et appels de mesure sont interceptés : pas de réservation, de paiement ni de conversion Google réelle.
 
 Un checkout neuf a passé `npm ci`, la compilation client et la compilation SSR ; son premier téléchargement de toutes les galeries est plus long que le build au cache réchauffé. Le workflow n’utilise pas les caches locaux. Le contrôle des performances reste non validé aux seuils documentés plus bas ; cette publication n’est pas une preuve d’atteinte de ces seuils. `npm ci` signale aussi des avis de sécurité sur les dépendances existantes (audit sans dépendances de développement : **4 modérés, 4 élevés**). Aucune mise à jour majeure automatique ni modification des identifiants de mesure n’est incluse dans ce lot.
