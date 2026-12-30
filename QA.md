@@ -7,7 +7,8 @@
 - `npm test` : 44 tests réussis, dont la simulation 245 → 248, le remplacement à effectif constant, les traductions, les galeries, le renouvellement d’une photo à URL identique lors d’une révision et les contrôles de flux dégradé. `actionlint` 1.7.9 : workflow valide.
 - `AMH_CATALOG_SNAPSHOT=dist-ssr/catalog-snapshot.json AMH_REFRESH_CATALOG=0 npm run build` : 807 pages rendues, 712 URL indexables, 2 729 références photo préparées, 8 197 fichiers multimédias contrôlés sans anomalie.
 - `AMH_QA_PORT=54231 AMH_QA_LABEL=catalog-sync npm run seo:browser` : contrôles FR/EN/ES réussis de 320 à 1 920 px, liens et fiches sans JavaScript, navigation tactile, zoom 200 %, consentement et retrait. Pas de modification du code navigateur ou du parcours de réservation.
-- À vérifier après autorisation et publication : premier déclenchement planifié, puis ajout réel et contrôle du nouveau catalogue, des fiches et du sitemap après transfert LWS.
+- Publication `0c55256` : [déploiement LWS réussi](https://github.com/HWS-Development/amh-website/actions/runs/52762798024). Contrôle sur les données en ligne : 248/248, `changed: false`. La vérification HTTP a révélé une erreur 503 sur les URL `?page=2` FR/EN/ES : le routeur PHP refusait les noms `_page-N.html` produits par le générateur. Le contrôle `npm run seo:lws` utilise désormais le même validateur que le serveur pour les 807 routes et les 60 pages de pagination, avant transfert. Vérification locale réussie avec PHP 8.5.13.
+- À observer : premier déclenchement planifié, puis ajout réel et contrôle du nouveau catalogue, des fiches et du sitemap après transfert LWS.
 
 ## Vérification avant commit — 16 décembre 2026
 

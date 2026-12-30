@@ -25,10 +25,16 @@ const runner = `$root = $argv[2];
     $expected = 0;
     foreach ($map['routes'] as $path => $item) {
         $value = amh_route($path, 'centrale-des-riads.com', true, $map);
-        if ($value['kind'] !== 'page' || $value['route'] !== $item || $value['noindex'] === $item['indexable'] || !is_file($root . '/' . $value['route']['file'])) {
+        if ($value['kind'] !== 'page' || $value['route'] !== $item || $value['noindex'] === $item['indexable'] || !amh_page_ready($value['route']['file'])) {
             fwrite(STDERR, 'Route incohérente : ' . $path); exit(1);
         }
         $expected++;
+    }
+    foreach ($map['paginated'] as $path => $file) {
+        $value = amh_route($path, 'centrale-des-riads.com', true, $map);
+        if ($value['kind'] !== 'page' || $value['route']['file'] !== $file || !$value['noindex'] || !amh_page_ready($file)) {
+            fwrite(STDERR, 'Pagination inaccessible : ' . $path); exit(1);
+        }
     }
     $preview = amh_route('/fr/', 'preview.lws.example', true, $map);
     $previewRobots = amh_route('/robots.txt', 'preview.lws.example', true, $map);

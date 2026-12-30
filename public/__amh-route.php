@@ -102,6 +102,13 @@ function amh_route(string $uri, string $host, bool $https, array $map): array
     return ['kind' => '404', 'locale' => $prefix ?: 'fr'];
 }
 
+function amh_page_ready(string $file): bool
+{
+    // Allow generated pagination files (_page-2.html, etc.) from the manifest.
+    return preg_match('~^(?:[a-z0-9-]+/)*(?:[a-z0-9-]+|_page-[0-9]+)\.html$~D', $file)
+        && is_file(__DIR__ . '/' . $file);
+}
+
 if (PHP_SAPI === 'cli') return;
 
 header('X-Content-Type-Options: nosniff');
@@ -143,8 +150,7 @@ if ($result['kind'] === 'robots') {
 $known = $result['kind'] === 'page';
 $locale = $known ? $result['route']['locale'] : $result['locale'];
 $file = $known ? $result['route']['file'] : $locale . '/404.html';
-$ready = preg_match('~^[a-z0-9/-]+\.html$~D', $file) && strpos($file, '..') === false && is_file(__DIR__ . '/' . $file);
-if (!$ready) {
+if (!amh_page_ready($file)) {
     http_response_code(503);
     header('Retry-After: 300');
     if (!$head) echo 'Publication momentanément indisponible.';

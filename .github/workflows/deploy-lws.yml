@@ -54,7 +54,7 @@ jobs:
         env:
           AMH_CATALOG_SNAPSHOT: ${{ github.event_name == 'schedule' && 'dist-ssr/catalog-snapshot.json' || '' }}
           AMH_REFRESH_CATALOG: ${{ github.event_name == 'schedule' && '0' || '1' }}
-        run: npm run build
+        run: npm run build && npm run seo:lws
 
       - name: Preserve successfully prepared photographs
         if: ${{ always() && steps.catalogue-cache.outcome == 'success' && hashFiles('dist-ssr/catalog-photos/sources/*.json') != '' }}
