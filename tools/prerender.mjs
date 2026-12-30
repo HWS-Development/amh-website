@@ -2,6 +2,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { dirname, join, resolve } from 'node:path';
 import { obtainCatalog } from './fetch-public-catalog.mjs';
+import { catalogVersion } from './catalog-version.mjs';
 import { prepareCatalogPhotos } from './catalog-photos.mjs';
 import { inlineCssForPrerender } from './critical-css.mjs';
 import { propertyPortrait } from './property-hero.mjs';
@@ -18,7 +19,9 @@ const viteManifest = JSON.parse(await readFile(join(dist, '.vite/manifest.json')
 const consentFile = viteManifest['src/consent-entry.js']?.file;
 if (!consentFile) throw new Error('Le consentement doit rester une entrée Vite indépendante.');
 const { favicon, touchIcon, appIcon, heroes } = JSON.parse(await readFile('dist-ssr/critical-media.json', 'utf8'));
-const { source, report: photos, photoCredits } = await prepareCatalogPhotos(await obtainCatalog(), {
+const partnerData = await obtainCatalog();
+const catalog = catalogVersion(partnerData);
+const { source, report: photos, photoCredits } = await prepareCatalogPhotos(partnerData, {
   outputDir: dist, scope: process.env.AMH_CATALOG_PHOTO_SCOPE || 'all', editorial,
 });
 setEditorialCatalog(source.editorial);
@@ -138,7 +141,7 @@ await output('llms.txt', ['# La Centrale des Riads', '', '> Site public de déco
 await output(catalogPath, catalogContent + '\n');
 await output('data/route-map.json', JSON.stringify(routeMap) + '\n');
 const commit = /^[a-f0-9]{40}$/i.test(process.env.GITHUB_SHA || '') ? process.env.GITHUB_SHA.toLowerCase() : null;
-await output('deployment.json', JSON.stringify({ commit, builtAt: new Date().toISOString(), indexablePages: sitemap.length }, null, 2) + '\n');
+await output('deployment.json', JSON.stringify({ commit, builtAt: new Date().toISOString(), indexablePages: sitemap.length, catalog }, null, 2) + '\n');
 await writeFile('dist-ssr/seo-report.json', JSON.stringify({ catalogCapturedAt: source.capturedAt, source: source.sourceOrigin, properties: source.hotels.length, detailFallbacks: source.unavailable.length, photos, navigationBytes: Buffer.byteLength(navigation),
   rendered: site.pages.size, indexable: sitemap.length, byType: Object.fromEntries(Object.entries(grouped).map(([key, rows]) => [key, rows.length])), catalogBytes: Buffer.byteLength(catalogContent), omitted }, null, 2) + '\n');
 console.log(`SEO : ${site.pages.size} pages FR/EN/ES rendues ; ${sitemap.length} URL dans le sitemap ; ${omitted.length} variantes en noindex.`);

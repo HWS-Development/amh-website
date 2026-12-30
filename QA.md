@@ -1,5 +1,14 @@
 # AMH — preuve locale du lot SEO (15 décembre 2026)
 
+## Catalogue — 30 décembre 2026, hors publication
+
+- Même commit `0d327857` : le [build du 16 décembre](https://github.com/HWS-Development/amh-website/actions/runs/49789376325) a lu 245 propriétés, celui du [29 décembre](https://github.com/HWS-Development/amh-website/actions/runs/52557752257) lancé manuellement en a lu 248.
+- 248 identifiants côté source et côté publication (241 fiches complètes, 7 réponses au format résumé). HTML initial `/fr/`, `/en/` et `/es/` : 248. Le manifeste actuellement en production n’a pas encore d’empreinte. Après initialisation simulée avec `dist/deployment.json`, une nouvelle collecte des 248 fiches n’entraîne pas de publication. Une modification d’email en mémoire, sans changement du nombre de fiches, déclenche la mise à jour.
+- `npm test` : 44 tests réussis, dont la simulation 245 → 248, le remplacement à effectif constant, les traductions, les galeries, le renouvellement d’une photo à URL identique lors d’une révision et les contrôles de flux dégradé. `actionlint` 1.7.9 : workflow valide.
+- `AMH_CATALOG_SNAPSHOT=dist-ssr/catalog-snapshot.json AMH_REFRESH_CATALOG=0 npm run build` : 807 pages rendues, 712 URL indexables, 2 729 références photo préparées, 8 197 fichiers multimédias contrôlés sans anomalie.
+- `AMH_QA_PORT=54231 AMH_QA_LABEL=catalog-sync npm run seo:browser` : contrôles FR/EN/ES réussis de 320 à 1 920 px, liens et fiches sans JavaScript, navigation tactile, zoom 200 %, consentement et retrait. Pas de modification du code navigateur ou du parcours de réservation.
+- À vérifier après autorisation et publication : premier déclenchement planifié, puis ajout réel et contrôle du nouveau catalogue, des fiches et du sitemap après transfert LWS.
+
 ## Vérification avant commit — 16 décembre 2026
 
 ### Correctif du build à froid

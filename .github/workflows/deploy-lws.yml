@@ -5,13 +5,14 @@ on:
     branches:
       - main
   workflow_dispatch:
-
-concurrency:
-  group: lws-production
-  cancel-in-progress: true
+  schedule:
+    - cron: '17 * * * *'
 
 jobs:
   deploy:
+    concurrency:
+      group: lws-production
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     environment: Production
     permissions:
@@ -27,10 +28,19 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
 
+      # Keep the checked snapshot on this runner only, never in a public artifact.
+      - name: Compare live Centra content with the published catalogue
+        if: github.event_name == 'schedule'
+        id: compare
+        timeout-minutes: 10
+        run: node tools/check-catalog-changes.mjs
+
       - name: Install dependencies
+        if: github.event_name != 'schedule' || steps.compare.outputs.changed == 'true'
         run: npm ci
 
       - name: Restore prepared catalogue photographs
+        if: github.event_name != 'schedule' || steps.compare.outputs.changed == 'true'
         id: catalogue-cache
         uses: actions/cache/restore@v4
         with:
@@ -40,6 +50,10 @@ jobs:
             ${{ runner.os }}-amh-catalog-photos-v1-
 
       - name: Build production site
+        if: github.event_name != 'schedule' || steps.compare.outputs.changed == 'true'
+        env:
+          AMH_CATALOG_SNAPSHOT: ${{ github.event_name == 'schedule' && 'dist-ssr/catalog-snapshot.json' || '' }}
+          AMH_REFRESH_CATALOG: ${{ github.event_name == 'schedule' && '0' || '1' }}
         run: npm run build
 
       - name: Preserve successfully prepared photographs
@@ -61,6 +75,7 @@ jobs:
           retention-days: 3
 
       - name: Deploy static files to LWS
+        if: github.event_name != 'schedule' || steps.compare.outputs.changed == 'true'
         uses: SamKirkland/FTP-Deploy-Action@v4.3.6
         with:
           server: ${{ secrets.LWS_FTP_SERVER }}

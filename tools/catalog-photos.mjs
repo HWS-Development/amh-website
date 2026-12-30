@@ -119,6 +119,17 @@ export async function prepareCatalogPhotos(source, { outputDir, scope = 'all', c
   if (target) await mkdir(target, { recursive: true });
 
   const photos = new Map();
+  // A riad can replace a photo without changing its CDN URL. Re-fetch even a
+  // warm cache entry when the owning profile has changed since its download.
+  const updatedAt = new Map();
+  for (const hotel of source.hotels) {
+    const revision = Date.parse(source.revisions?.[hotel.id]);
+    if (!Number.isFinite(revision)) continue;
+    for (const value of [...coverCandidates(hotel), ...coverCandidates(source.details?.[hotel.id])]) {
+      const url = catalogPhotoSource(value);
+      if (url) updatedAt.set(url, Math.max(updatedAt.get(url) || 0, revision));
+    }
+  }
   const files = new Set();
   const failures = new Map();
   let downloaded = 0;
@@ -138,7 +149,7 @@ export async function prepareCatalogPhotos(source, { outputDir, scope = 'all', c
   async function acquire(url, cachedOnly) {
     const index = join(indexDir, `${digest(`${RECIPE}\n${url}`)}.json`);
     const saved = await readFile(index, 'utf8').then(JSON.parse).catch(() => null);
-    const validCache = saved && await readyEntry(saved.path);
+    const validCache = saved && saved.fetchedAt >= (updatedAt.get(url) || 0) && await readyEntry(saved.path);
     const age = Date.now() - saved?.fetchedAt;
     if (validCache && age >= 0 && age < CACHE_HOURS * 3_600_000) {
       cached++;
